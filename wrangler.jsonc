@@ -1,0 +1,6 @@
+{
+  // Cloudflare: serve this folder as a plain static site. .assetsignore lists what to leave out.
+  "name": "rewind",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "." }
+}
