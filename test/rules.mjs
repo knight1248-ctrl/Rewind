@@ -25,6 +25,7 @@ await call(M,'tap',{p_what:'joins',p_post:pD.id,p_on:true});x=(await call(D,'fee
 await call(J,'tap',{p_what:'reposts',p_post:pD.id,p_on:true});x=(await call(S,'feed')).find(p=>p.id===pD.id);ok('repost reaches friends of reposter',x?.via.handle==='james');ok('no double for direct friend',(await ids(M)).filter(i=>i===pD.id).length===1);
 await call(S,'add_comment',{p_post:pD.id,p_text:'nice'});await no('edit others',call(S,'edit_post',{p_post:pD.id,p_text:'x',p_invite:false}),'NOT_FOUND');await call(S,'delete_post',{p_post:pD.id});ok('cannot delete others',(await ids(D)).includes(pD.id));
 let c=await call(D,'get_comments',{p_post:pD.id});ok('author can delete comment',c[0].can_delete);await call(M,'delete_comment',{p_comment:c[0].id});ok('third party cannot',(await call(D,'get_comments',{p_post:pD.id})).length===1);
+for(let i=0;i<30;i++)await signup(`g${i}@x`,'p',{name:'G',handle:'guest'+i,invite:mInv});ok('30 people on one link',(await call(M,'friends_list')).friends.length>=30);await call(M,'new_invite');await no('old link off',signup('old@x','p',{name:'O',handle:'oldy',invite:mInv}),'INVITE');
 // requests
 ok('ask',await call(S,'ask_friend',{p_handle:'dre'})==='asked');ok('asker cannot self-accept',(await call(S,'answer_friend',{p_handle:'dre',p_yes:true}),(await call(S,'person',{p_handle:'dre'})).relation)==='asked');ok('pending is not friends',(await call(S,'user_posts',{p_handle:'dre'})).length===0);
 await call(D,'answer_friend',{p_handle:'stran',p_yes:true});ok('accepted',(await call(S,'person',{p_handle:'dre'})).relation==='friends');

@@ -25,7 +25,6 @@ create table app.profiles (
   theme text not null default 'classic' check (theme in ('classic', 'midnight', 'pink')),
   photo text, banner text,
   invite text not null unique default replace(gen_random_uuid()::text, '-', ''),
-  invites_left int not null default 25,
   is_owner boolean not null default false,
   banned boolean not null default false,
   seen_at timestamptz not null default now(),
@@ -201,8 +200,7 @@ begin
   select id into boss from app.profiles where is_owner;
   if boss is not null then
     if code is not null and code <> '' then
-      update app.profiles set invites_left = invites_left - 1
-        where invite = code and not banned and (invites_left > 0 or is_owner) returning id into host;
+      select id into host from app.profiles where invite = code and not banned;
     end if;
     if host is null and (select invite_only from app.settings) then raise exception 'INVITE'; end if;
   end if;
@@ -223,7 +221,7 @@ begin
   if h !~ '^[a-z0-9_]{2,20}$' then return 'bad_handle'; end if;
   if exists (select 1 from app.profiles where handle = h) then return 'taken'; end if;
   if exists (select 1 from app.profiles where is_owner) and (select invite_only from app.settings)
-     and not exists (select 1 from app.profiles where invite = p_invite and not banned and (invites_left > 0 or is_owner)) then return 'invite'; end if;
+     and not exists (select 1 from app.profiles where invite = p_invite and not banned) then return 'invite'; end if;
   return 'ok';
 end $$;
 
@@ -237,7 +235,6 @@ begin
   update app.profiles set seen_at = now() where id = u and seen_at < now() - interval '45 seconds';
   return app.profile_json(u, u) || jsonb_build_object(
     'invite', (select invite from app.profiles where id = u),
-    'invites_left', (select case when is_owner then null else greatest(invites_left, 0) end from app.profiles where id = u),
     'requests', (select count(*) from app.friendships where status = 'pending' and u in (a, b) and asked_by <> u),
     'invite_only', (select invite_only from app.settings),
     'reports', case when (select is_owner from app.profiles where id = u) then (select count(*) from app.reports where not done) else 0 end);
