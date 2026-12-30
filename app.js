@@ -116,7 +116,7 @@ const show = (v) => { view = v; $('boot').hidden = true; for (const n of VIEWS) 
 const route = async () => { if (!me) return; const h = location.hash.slice(1) || 'feed'; scrollTo(0, 0); note();
   if (h === 'new') { show('new'); return drawNew(); }
   if (h === 'welcome') { show('welcome'); return drawWelcome(); }
-  if (h === 'add') { show('add'); $('q').value = ''; $('found').innerHTML = ''; $('link').hidden = true; $('copy').textContent = 'Copy invite link'; return run(drawWaiting); }
+  if (h === 'add') { show('add'); $('q').value = ''; $('found').innerHTML = ''; $('link').hidden = true; $('copy').textContent = 'Copy invite link'; const n = $('inv-count'); n.hidden = me.invites_left == null; n.innerHTML = `<b>${left()}</b>`; $('copy').disabled = me.invites_left === 0; return run(async () => { await drawWaiting(); }); }
   if (h === 'account') { show('account'); return run(drawAccount); }
   if (h === 'reports' && me.owner) { show('reports'); return run(drawReports); }
   if (h === 'me' || h === 'me-friends' || /^u-[a-z0-9_]{2,20}$/.test(h)) { const who = h.startsWith('u-') ? h.slice(2) : me.handle; if (person?.h !== who) person = { h: who }; tab = h === 'me-friends' ? 'friends' : 'posts'; show('person'); draw(true); try { await loadPerson(who); } catch (e) { if (!gate(e)) { toast(why(e)); if (e.message === 'NOT_FOUND') go('feed'); } } return; }
@@ -129,8 +129,11 @@ const auth = (mode, msg) => { authMode = mode; show('auth'); const T = { signup:
   const on = { name: mode === 'signup', handle: mode === 'signup', email: ['signup', 'login', 'forgot'].includes(mode), pass: ['signup', 'login', 'reset'].includes(mode), age: mode === 'signup' }; for (const k in on) $('w-' + k).hidden = !on[k];
   $('a-lead').textContent = T[0]; $('a-lead').hidden = !T[0]; $('a-go').textContent = T[1]; $('a-go').hidden = !T[1]; $('a-forgot').hidden = mode !== 'login'; $('a-foot').hidden = mode !== 'signup'; $('l-pass').textContent = mode === 'login' ? 'Password' : 'Password (8 or more characters)'; $('a-pass').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
   all('#a-tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.auth === mode)); $('v-auth').classList.toggle('tall', mode !== 'signup'); err('a-err', mode === 'sent' ? '' : msg);
+  door(); if (mode === 'signup' && needInvite === null) rpc('check_signup', { p_handle: 'zz_nobody_zz', p_invite: invite }).then((r) => { needInvite = r === 'invite' && !invite; door(); }).catch(() => {});
   if (mode === 'signup' && invite) { const say = (w) => { if (w && authMode === 'signup') $('a-lead').textContent = `${w.name} invited you. ${T[0]}`; }; (host ||= rpc('who_invited', { p_invite: invite }).catch(() => null)).then(say); } };
-let host = null;
+let host = null, needInvite = null;
+const door = () => { const closed = authMode === 'signup' && needInvite === true; $('closed').hidden = !closed; $('af').hidden = closed; };
+const left = () => me.invites_left == null ? '' : me.invites_left === 1 ? 'You have 1 invite left.' : `You have ${me.invites_left} invites left.`;
 $('a-show').onclick = () => { const on = $('a-pass').type === 'password'; $('a-pass').type = on ? 'text' : 'password'; $('a-show').textContent = on ? 'Hide' : 'Show'; $('a-show').setAttribute('aria-pressed', on); };
 $('af').onsubmit = async (e) => { e.preventDefault(); if (busy || !sb) return; const v = (k) => $('a-' + k).value.trim(), email = v('email'), password = $('a-pass').value, handle = v('handle').replace(/^@+/, '').toLowerCase(), bad = (m) => err('a-err', m); bad();
   if (authMode !== 'reset' && !/^\S+@\S+\.\S+$/.test(email)) return bad('Type your email address.'); if (['signup', 'reset'].includes(authMode) && password.length < 8) return bad('Your password needs at least 8 characters.');
@@ -196,7 +199,7 @@ $('t-list').onclick = (e) => { const d = e.target.closest('button')?.dataset; if
 $('t-save').onclick = () => run(async () => { await setTop(topList); $('d-top').close(); await loadPerson(me.handle); });
 
 /* ---- account and reports ---- */
-const drawAccount = async () => { const f = await rpc('friends_list'); $('account').innerHTML = `<div class="soft"><h2>Your invite link</h2><p>Anyone who joins with it becomes your friend.</p><p class="mono">${esc(link())}</p><button class="btn" id="new-link">Make a new link</button><p class="hint" style="padding:6px 0 0">A new link turns off the old one.</p></div>
+const drawAccount = async () => { const f = await rpc('friends_list'); $('account').innerHTML = `<div class="soft"><h2>Your invite link</h2><p>${left()} Anyone who joins with it becomes your friend.</p><p class="mono">${esc(link())}</p><button class="btn" id="new-link">Make a new link</button><p class="hint" style="padding:6px 0 0">A new link turns off the old one.</p></div>
 ${me.owner ? `<div class="card sw"><div><b>Invite only</b><p>${me.invite_only ? 'People need a link to join.' : 'Anyone can join.'}</p></div><button role="switch" id="inv-only" aria-checked="${me.invite_only}" aria-label="Invite only"><i></i></button></div>` : ''}
 <div><h2>Blocked people</h2>${f.blocked.length ? f.blocked.map((p) => `<div class="prow"><span class="who2">${face(p, 44)}<b>${esc(p.name)}</b></span><button class="btn" data-unblock="${esc(p.handle)}">Unblock</button></div>`).join('') : '<p>No one.</p>'}</div>
 <button class="btn big" id="logout">Log out</button><p><a href="privacy.html">Privacy</a></p>${me.owner ? '' : '<button class="plain" id="del-me" style="color:#a3192e;justify-self:start;padding:0">Delete my account</button>'}`; hydrate(); };

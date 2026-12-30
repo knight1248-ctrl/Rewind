@@ -1,6 +1,6 @@
 import subprocess,time,urllib.request,urllib.error,os,mimetypes
 from playwright.sync_api import sync_playwright
-R='/home/claude/rewind-site/';srv=subprocess.Popen(['node',R+'test/server.mjs'],stdout=open('/tmp/srv.log','w'),stderr=subprocess.STDOUT)
+R=__import__('os').path.abspath(__file__).rsplit('/',2)[0]+'/';srv=subprocess.Popen(['node',R+'test/server.mjs'],stdout=open('/tmp/srv.log','w'),stderr=subprocess.STDOUT)
 for _ in range(60):
     if 'ready' in open('/tmp/srv.log').read(): break
     time.sleep(.5)
@@ -32,11 +32,11 @@ with sync_playwright() as pw:
     J.click('nav [data-go=me]');J.click('#edit');J.fill('#e-tagline','Windows down, music up.');J.set_input_files('#e-photo','/tmp/t.jpg');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(300);shot(J,'me')
     J.click('nav [data-go=new]');J.fill('#t',"Cars and coffee Sunday. Who's in?");J.click('#j');J.click('[data-kind=photo]');J.set_input_files('#file','/tmp/t.jpg');J.wait_for_selector('#prev:not([hidden])');J.click('#send');J.wait_for_selector('.post')
     J.goto('https://rewind.test/#add');J.click('#copy');J.wait_for_timeout(200);code='?i='+J.evaluate("document.getElementById('link').value").split('?i=')[1]
-    X=phone('noinvite');signup(X,'Zed','zed');X.click('#a-go');X.wait_for_selector('#a-err:not([hidden])');print('no invite:',X.inner_text('#a-err'))
+    X=phone('noinvite');X.goto('https://rewind.test/');X.wait_for_selector('#v-auth:not([hidden])');X.click('[data-auth=signup]');X.wait_for_selector('#closed:not([hidden])');shot(X,'closed');print('closed door, form hidden:',not X.is_visible('#af'));X.click('[data-auth=login]');print('login form back:',X.is_visible('#a-go'))
     M=phone('maya');signup(M,'Maya Torres','maya',code=code);M.wait_for_timeout(200);print('lead:',M.inner_text('#a-lead'));M.click('#a-go');M.wait_for_selector('.first');shot(M,'welcome');M.click('#welcome [data-go=feed]');M.wait_for_selector('.post');M.click('[data-act=join]');M.click('[data-act=like]');M.click('.say');M.fill('.cm input','I want a donut <b>');M.click('.cm .btn');M.wait_for_selector('.cm .c');shot(M,'feed');print('maya photo loaded:',M.evaluate("document.querySelector('.pic img').naturalWidth>0"))
     print('row overlap px:',M.evaluate("(()=>{const b=[...document.querySelectorAll('.post .acts button')];let m=0;for(let i=1;i<b.length;i++){const p=b[i-1],r=document.createRange();r.selectNodeContents(p);m=Math.max(m,r.getBoundingClientRect().right-b[i].getBoundingClientRect().left)}return m})()"))
     M.click('nav [data-go=new]');M.click('[data-kind=poll]');M.fill('#t','Coast or canyon?');M.fill('#ch0','Coast');M.fill('#ch1','Canyon');M.click('#send');M.wait_for_timeout(300)
-    D=phone('dre');signup(D,'Dre Colby','dre',code=code);D.click('#a-go');D.wait_for_selector('.first');D.click('#welcome [data-go=add]');D.fill('#q','maya');D.wait_for_selector('[data-ask]');shot(D,'add');D.click('[data-ask=maya]');D.wait_for_selector('[data-cancel]');D.fill('#q','Cousin Rico');D.wait_for_selector('#add-name');D.wait_for_timeout(500);D.click('#add-name');D.wait_for_timeout(200)
+    D=phone('dre');signup(D,'Dre Colby','dre',code=code);D.click('#a-go');D.wait_for_selector('.first');D.click('#welcome [data-go=add]');D.fill('#q','maya');D.wait_for_selector('[data-ask]');shot(D,'add');print('dre:',D.inner_text('#inv-count'));D.click('[data-ask=maya]');D.wait_for_selector('[data-cancel]');D.fill('#q','Cousin Rico');D.wait_for_selector('#add-name');D.wait_for_timeout(500);D.click('#add-name');D.wait_for_timeout(200)
     D.click('nav [data-go=feed]');D.wait_for_selector('.post');print('dre before accept sees',D.locator('.post').count(),'post')
     M.goto('https://rewind.test/#me-friends');M.reload();M.wait_for_selector('[data-yes]');shot(M,'friends');M.click('[data-yes]');M.wait_for_timeout(400)
     D.reload();D.wait_for_selector('.post');D.wait_for_timeout(300);print('dre after accept sees',D.locator('.post').count());D.click('.opt >> nth=0');D.wait_for_timeout(200);print(D.inner_text('.poll').replace('\n',' '))

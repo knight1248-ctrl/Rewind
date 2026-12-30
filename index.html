@@ -26,6 +26,7 @@
 <rect x="255" y="173" width="8" height="6" fill="#ffe9b0"></rect>
 </svg><h1>rewind</h1></div>
 <div class="tabs two" id="a-tabs"><button data-auth="signup" aria-pressed="false">Sign up</button><button data-auth="login" aria-pressed="false">Log in</button></div>
+<div id="closed" class="stack" hidden><h2 class="h">Invitation only</h2><p class="lead">Rewind is a small place for friends. To join, you need an invite link from someone who's already here.</p><p class="lead">Got a link? Open it, and this page turns into the sign up form.</p></div>
 <form id="af" class="stack">
 <p id="a-lead" class="lead"></p>
 <div id="w-name"><label for="a-name">Name</label><input type="text" id="a-name" maxlength="40" autocomplete="name"></div>
@@ -66,7 +67,7 @@
 
 <section id="v-add" class="view" aria-label="Add a friend" hidden><header class="top"><button class="plain" data-go="me-friends">Back</button><h1>Add a friend</h1></header><div class="stack">
 <div><label for="q">Type a name or @handle</label><input type="text" id="q" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false"></div><div id="found"></div>
-<div class="soft"><h2>Bring someone in</h2><p>Send your invite link. When they join with it, you're friends right away.</p><button class="btn on big" id="copy">Copy invite link</button><input type="text" id="link" readonly aria-label="Your invite link" hidden></div>
+<div class="soft"><h2>Invite someone</h2><p id="inv-count"></p><p>Send your invite link. When they join with it, you're friends right away.</p><button class="btn on big" id="copy">Copy invite link</button><input type="text" id="link" readonly aria-label="Your invite link" hidden></div>
 <div id="waiting"></div></div></section>
 
 <section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="account"></div></section>

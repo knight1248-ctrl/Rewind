@@ -237,6 +237,7 @@ begin
   update app.profiles set seen_at = now() where id = u and seen_at < now() - interval '45 seconds';
   return app.profile_json(u, u) || jsonb_build_object(
     'invite', (select invite from app.profiles where id = u),
+    'invites_left', (select case when is_owner then null else greatest(invites_left, 0) end from app.profiles where id = u),
     'requests', (select count(*) from app.friendships where status = 'pending' and u in (a, b) and asked_by <> u),
     'invite_only', (select invite_only from app.settings),
     'reports', case when (select is_owner from app.profiles where id = u) then (select count(*) from app.reports where not done) else 0 end);
