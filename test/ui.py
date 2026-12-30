@@ -1,0 +1,57 @@
+import subprocess,time,urllib.request,urllib.error,os,mimetypes
+from playwright.sync_api import sync_playwright
+R='/home/claude/rewind-site/';srv=subprocess.Popen(['node',R+'test/server.mjs'],stdout=open('/tmp/srv.log','w'),stderr=subprocess.STDOUT)
+for _ in range(60):
+    if 'ready' in open('/tmp/srv.log').read(): break
+    time.sleep(.5)
+CORS={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'*'}
+def handle(route):
+    q=route.request;u=q.url
+    if u.startswith('https://demo.supabase.co'):
+        if q.method=='OPTIONS': return route.fulfill(status=200,headers=CORS)
+        rq=urllib.request.Request('http://localhost:9100'+u[24:],data=q.post_data_buffer,method=q.method,headers={k:v for k,v in q.headers.items() if k in('authorization','content-type','apikey')})
+        try: r=urllib.request.urlopen(rq)
+        except urllib.error.HTTPError as e: r=e
+        return route.fulfill(status=r.status if hasattr(r,'status') else r.code,body=r.read(),headers={**CORS,'content-type':r.headers.get('content-type','application/json')})
+    if u.startswith('https://rewind.test/'):
+        p=u[20:].split('?')[0].split('#')[0] or 'index.html'
+        if p=='config.js': return route.fulfill(body="window.REWIND={url:'https://demo.supabase.co',key:'sb_publishable_x'}",content_type='text/javascript')
+        if not os.path.exists(R+p): return route.fulfill(status=404)
+        return route.fulfill(body=open(R+p,'rb').read(),content_type=mimetypes.guess_type(p)[0] or 'text/plain')
+    route.abort()
+errs=[]
+with sync_playwright() as pw:
+    b=pw.chromium.launch()
+    def phone(n):
+        c=b.new_context(viewport={'width':390,'height':780},has_touch=True);p=c.new_page();p.set_default_timeout(6000);p.route('**/*',handle)
+        p.on('pageerror',lambda e:errs.append(n+': '+str(e)));p.on('console',lambda m:errs.append(n+': '+m.text) if m.type=='error' and 'ERR_FAILED' not in m.text else None);return p
+    def signup(p,name,h,url='https://rewind.test/',code=''):
+        p.goto(url+code);p.wait_for_selector('#v-auth:not([hidden])');p.click('[data-auth=signup]');p.fill('#a-name',name);p.fill('#a-handle','@'+h);p.fill('#a-email',h+'@example.com');p.fill('#a-pass','longpassword');p.check('#a-age')
+    shot=lambda p,n:(p.wait_for_timeout(250),p.screenshot(path=f'/tmp/u_{n}.png'))
+    J=phone('james');signup(J,'James','james');shot(J,'signup');J.click('#a-go');J.wait_for_selector('#v-feed:not([hidden])')
+    J.click('nav [data-go=me]');J.click('#edit');J.fill('#e-tagline','Windows down, music up.');J.set_input_files('#e-photo','/tmp/t.jpg');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(300);shot(J,'me')
+    J.click('nav [data-go=new]');J.fill('#t',"Cars and coffee Sunday. Who's in?");J.click('#j');J.click('[data-kind=photo]');J.set_input_files('#file','/tmp/t.jpg');J.wait_for_selector('#prev:not([hidden])');J.click('#send');J.wait_for_selector('.post')
+    J.goto('https://rewind.test/#add');J.click('#copy');J.wait_for_timeout(200);code='?i='+J.evaluate("document.getElementById('link').value").split('?i=')[1]
+    X=phone('noinvite');signup(X,'Zed','zed');X.click('#a-go');X.wait_for_selector('#a-err:not([hidden])');print('no invite:',X.inner_text('#a-err'))
+    M=phone('maya');signup(M,'Maya Torres','maya',code=code);M.wait_for_timeout(200);print('lead:',M.inner_text('#a-lead'));M.click('#a-go');M.wait_for_selector('.first');shot(M,'welcome');M.click('#welcome [data-go=feed]');M.wait_for_selector('.post');M.click('[data-act=join]');M.click('[data-act=like]');M.click('.say');M.fill('.cm input','I want a donut <b>');M.click('.cm .btn');M.wait_for_selector('.cm .c');shot(M,'feed');print('maya photo loaded:',M.evaluate("document.querySelector('.pic img').naturalWidth>0"))
+    print('row overlap px:',M.evaluate("(()=>{const b=[...document.querySelectorAll('.post .acts button')];let m=0;for(let i=1;i<b.length;i++){const p=b[i-1],r=document.createRange();r.selectNodeContents(p);m=Math.max(m,r.getBoundingClientRect().right-b[i].getBoundingClientRect().left)}return m})()"))
+    M.click('nav [data-go=new]');M.click('[data-kind=poll]');M.fill('#t','Coast or canyon?');M.fill('#ch0','Coast');M.fill('#ch1','Canyon');M.click('#send');M.wait_for_timeout(300)
+    D=phone('dre');signup(D,'Dre Colby','dre',code=code);D.click('#a-go');D.wait_for_selector('.first');D.click('#welcome [data-go=add]');D.fill('#q','maya');D.wait_for_selector('[data-ask]');shot(D,'add');D.click('[data-ask=maya]');D.wait_for_selector('[data-cancel]');D.fill('#q','Cousin Rico');D.wait_for_selector('#add-name');D.wait_for_timeout(500);D.click('#add-name');D.wait_for_timeout(200)
+    D.click('nav [data-go=feed]');D.wait_for_selector('.post');print('dre before accept sees',D.locator('.post').count(),'post')
+    M.goto('https://rewind.test/#me-friends');M.reload();M.wait_for_selector('[data-yes]');shot(M,'friends');M.click('[data-yes]');M.wait_for_timeout(400)
+    D.reload();D.wait_for_selector('.post');D.wait_for_timeout(300);print('dre after accept sees',D.locator('.post').count());D.click('.opt >> nth=0');D.wait_for_timeout(200);print(D.inner_text('.poll').replace('\n',' '))
+    D.click('.post >> nth=0 >> .name');D.wait_for_selector('#p-top8');D.click('#p-top8');D.wait_for_timeout(400);shot(D,'mayapage');print(D.inner_text('#p-top8'))
+    D.click('nav [data-go=me]');D.click('[data-tab=friends]');D.wait_for_selector('.top8');shot(D,'drefriends');D.click('#top-edit');D.click('[data-up="1"]');shot(D,'top');D.click('#t-save');D.wait_for_timeout(300);print('top8:',D.inner_text('.top8').replace('\n',' '))
+    D.goto('https://rewind.test/#u-maya');D.click('[data-more]');D.click('#m-list >> text=Report');D.fill('#r-why','Test report');D.click('#rf .on');D.wait_for_timeout(300)
+    J.goto('https://rewind.test/#feed');J.reload();J.wait_for_selector('.alert');J.click('.alert');J.wait_for_selector('.rep');shot(J,'reports');J.click('[data-settle=none]');J.wait_for_timeout(200)
+    D.goto('https://rewind.test/#u-maya');D.click('[data-more]');D.click('#m-list >> text=Block');D.click('#a-yes');D.wait_for_timeout(400);print('dre after block',D.locator('#feed .post').count())
+    J.goto('https://rewind.test/#account');J.wait_for_selector('#logout');shot(J,'account')
+    M.goto('https://rewind.test/#account');M.click('#del-me');M.click('#a-yes');M.wait_for_selector('#v-auth:not([hidden])');print('maya gone:',M.inner_text('#a-err'));M.fill('#a-email','maya@example.com');M.fill('#a-pass','longpassword');M.click('#a-go');M.wait_for_timeout(300);print('login:',M.inner_text('#a-err'));shot(M,'login')
+    D.goto('https://rewind.test/#account');D.click('#logout');D.wait_for_selector('#v-auth:not([hidden])');D.fill('#a-email','dre@example.com');D.fill('#a-pass','longpassword');D.click('#a-go');D.wait_for_selector('#v-feed:not([hidden])')
+    for w in(320,360,1000):
+        J.set_viewport_size({'width':w,'height':780})
+        for h in('feed','me','me-friends','new','add','account'):
+            J.goto('https://rewind.test/#'+h);J.wait_for_timeout(200);o=J.evaluate('document.documentElement.scrollWidth-innerWidth')
+            if o>0: print('OVERFLOW',w,h,o)
+    b.close()
+print('ERRORS',errs);srv.kill()

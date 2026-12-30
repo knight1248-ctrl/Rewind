@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rewind</title>
+<meta name="description" content="Your friends' posts, newest first. No ads, no ranking.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"><link rel="stylesheet" href="app.css">
+</head><body>
+<div id="app">
+<div id="note" role="status" hidden></div>
+<p id="boot" class="empty">Loading Rewind…</p>
+
+<section id="v-auth" class="view" hidden>
+<div class="hero"><svg role="img" aria-label="A coupe on a desert road at sunset" viewBox="0 0 368 240" preserveAspectRatio="xMidYMid slice">
+<rect width="368" height="240" fill="#f7a65a"></rect><rect width="368" height="70" fill="#d9617a"></rect><rect width="368" height="34" fill="#8b4a86"></rect><rect y="70" width="368" height="34" fill="#ee8262"></rect>
+<circle cx="262" cy="118" r="34" fill="#ffe3a1"></circle>
+<path d="M0 132l48-30 42 20 56-44 62 48 46-22 60 30 54-24v80H0z" fill="#7a3f6d"></path>
+<path d="M0 158l70-18 90 14 100-16 108 18v40H0z" fill="#4e2b52"></path>
+<rect y="182" width="368" height="58" fill="#2a2436"></rect>
+<path d="M0 214h50M84 214h50M168 214h50M252 214h50M336 214h32" stroke="#f3c56b" stroke-width="4"></path>
+<path d="M82 188c0-12 8-17 28-20l26-17c10-6 20-8 34-8 22 0 36 6 50 21l30 6c10 3 13 8 13 18z" fill="#14101c"></path>
+<path d="M126 167l17-12c7-4 13-6 21-6v18zM171 149c15 0 25 5 35 17l-35 1z" fill="#f2a06a"></path>
+<circle cx="116" cy="189" r="14" fill="#0b0810"></circle><circle cx="116" cy="189" r="7" fill="#8f8a9c"></circle><circle cx="226" cy="189" r="14" fill="#0b0810"></circle><circle cx="226" cy="189" r="7" fill="#8f8a9c"></circle>
+<rect x="255" y="173" width="8" height="6" fill="#ffe9b0"></rect>
+</svg><h1>rewind</h1></div>
+<div class="tabs two" id="a-tabs"><button data-auth="signup" aria-pressed="false">Sign up</button><button data-auth="login" aria-pressed="false">Log in</button></div>
+<form id="af" class="stack">
+<p id="a-lead" class="lead"></p>
+<div id="w-name"><label for="a-name">Name</label><input type="text" id="a-name" maxlength="40" autocomplete="name"></div>
+<div id="w-handle"><label for="a-handle">Handle</label><input type="text" id="a-handle" maxlength="21" autocapitalize="none" autocomplete="username" spellcheck="false" placeholder="@"></div>
+<div id="w-email"><label for="a-email">Email</label><input type="email" id="a-email" autocomplete="email" autocapitalize="none"></div>
+<div id="w-pass"><label for="a-pass" id="l-pass">Password</label><div class="pw"><input type="password" id="a-pass"><button type="button" id="a-show" aria-pressed="false">Show</button></div></div>
+<label id="w-age" class="check"><input type="checkbox" id="a-age"> I'm 13 or older</label>
+<p id="a-err" class="err" role="alert" hidden></p>
+<button class="btn on big" id="a-go"></button>
+<button type="button" class="plain" id="a-forgot" data-auth="forgot">Forgot your password?</button>
+<p class="hint" id="a-foot">James made Rewind, so he starts out on your friends list and can see your posts. You can take him off any time. <a href="privacy.html">Privacy</a></p>
+</form></section>
+
+<section id="v-welcome" class="view" hidden><header class="top solo"><h1>rewind</h1></header><div class="stack" id="welcome"></div></section>
+
+<section id="v-feed" class="view" aria-label="Feed" hidden>
+<header class="top"><button class="ic" data-go="me" aria-label="Your profile"><span class="sq" id="f-me"></span></button><h1>rewind</h1><button class="ic" data-go="new" aria-label="New post"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4H4v16h16v-8"/><path d="M9 15l1-4 9-9 3 3-9 9z"/></svg></button></header>
+<div id="alerts"></div><div id="feed"></div></section>
+
+<section id="v-person" class="view" aria-label="Profile" hidden>
+<div class="pin"><div id="banner"></div><button id="back" aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500"><path d="M13 3l-7 7 7 7"/></svg></button>
+<div class="id"><div><div id="photo"></div><div id="facts"></div></div><div class="nm"><div><h1 id="p-name"></h1><p id="p-handle"></p></div><div id="p-btns"></div></div><div id="p-top"></div></div></div>
+<div id="bio"></div>
+<div class="tabs" id="p-tabs" role="group" aria-label="Profile sections"><button data-tab="posts" aria-pressed="true">Posts</button><button data-tab="gallery" aria-pressed="false">Gallery</button><button data-tab="friends" aria-pressed="false">Friends</button></div>
+<div id="body"></div>
+<button id="bar" data-go="new">What are you up to?<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2.500h5L16 6"/></svg></button></section>
+
+<section id="v-new" class="view" aria-label="New post" hidden>
+<form id="f"><header class="top" style="margin:-12px -10px 0"><button type="button" class="plain" data-go="feed">Cancel</button><h1>New post</h1><button class="btn" id="send">Post</button></header>
+<div class="card"><label for="t" id="ask" style="font-weight:700;color:#1f3a5f">What are you up to?</label><textarea id="t" maxlength="140"></textarea><p id="left">140 characters left</p></div>
+<div class="row" role="group" aria-label="What to add" id="kinds"><button type="button" class="btn" data-kind="text">Just text</button><button type="button" class="btn" data-kind="photo">Photo</button><button type="button" class="btn" data-kind="poll">Poll</button></div>
+<p id="err" class="err" role="alert" hidden></p>
+<div class="card" id="c-photo" hidden><input class="vh" type="file" id="file" accept="image/*"><label class="btn" for="file" id="pick">Choose a photo</label>
+<div id="prev" hidden><img id="pimg" alt="Your photo with the filter applied"><div class="row" role="group" aria-label="Photo filter" id="filters"></div><button type="button" class="plain" id="nophoto">Remove photo</button></div></div>
+<div class="card" id="c-poll" hidden><h2>Choices</h2><div id="choices"></div><button type="button" class="plain" id="more" style="justify-self:start;padding:0">Add a choice</button><h2>Voting stays open for</h2><div class="row" role="group" aria-label="Voting length" id="days"><button type="button" class="btn" data-days="1">1 day</button><button type="button" class="btn" data-days="3">3 days</button><button type="button" class="btn" data-days="7">7 days</button></div></div>
+<div class="card sw"><div><b>Ask who's joining</b><p id="j-note"></p></div><button type="button" role="switch" id="j" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div>
+<p class="hint">Your friends see this at the top of their feeds, newest first. They can repost it to their friends.</p></form></section>
+
+<section id="v-add" class="view" aria-label="Add a friend" hidden><header class="top"><button class="plain" data-go="me-friends">Back</button><h1>Add a friend</h1></header><div class="stack">
+<div><label for="q">Type a name or @handle</label><input type="text" id="q" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false"></div><div id="found"></div>
+<div class="soft"><h2>Bring someone in</h2><p>Send your invite link. When they join with it, you're friends right away.</p><button class="btn on big" id="copy">Copy invite link</button><input type="text" id="link" readonly aria-label="Your invite link" hidden></div>
+<div id="waiting"></div></div></section>
+
+<section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="account"></div></section>
+<section id="v-reports" class="view" aria-label="Reports" hidden><header class="top"><button class="plain" data-go="feed">Back</button><h1>Reports</h1></header><div id="reports"></div></section>
+
+<nav aria-label="Main" id="nav" hidden><button data-go="feed"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 11L12 2l10 9h-3v10H5V11z"/></svg>Home</button><button data-go="new"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>Post</button><button data-go="me"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="5"/><path d="M2 22c0-6 4-9 10-9s10 3 10 9z"/></svg>Me<span id="dot" hidden></span></button></nav>
+<div id="toast" role="status" hidden></div>
+</div>
+
+<dialog id="d-post" aria-labelledby="x-h"><h2 id="x-h">Edit post</h2><label class="vh" for="x-text">Post text</label><textarea id="x-text" maxlength="140"></textarea><div class="sw" style="margin-top:10px"><div><b>Ask who's joining</b><p id="xj-note"></p></div><button type="button" role="switch" id="xj" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div><div class="end"><button class="btn" id="x-del" style="margin-right:auto;color:#a3192e;border-color:#a3192e">Delete post</button><button class="btn" data-close>Cancel</button><button class="btn on" id="x-save">Save</button></div></dialog>
+<dialog id="d-ask" aria-labelledby="a-h"><h2 id="a-h"></h2><p id="a-p"></p><div class="end"><button class="btn" data-close>Cancel</button><button class="btn bad" id="a-yes">Delete</button></div></dialog>
+<dialog id="d-menu" aria-labelledby="m-h"><h2 id="m-h"></h2><div id="m-list" class="menu"></div><div class="end"><button class="btn" data-close>Close</button></div></dialog>
+<dialog id="d-report" aria-labelledby="r-h"><form id="rf"><h2 id="r-h">Report this</h2><label for="r-why">What's wrong with it?</label><textarea id="r-why" maxlength="300" required></textarea><p class="hint" style="padding:6px 0 0">Only James sees this. The other person isn't told.</p><div class="end"><button type="button" class="btn" data-close>Cancel</button><button class="btn on">Send report</button></div></form></dialog>
+<dialog id="d-top" aria-labelledby="t-h"><h2 id="t-h">Your Top 8</h2><div id="t-list"></div><div class="end"><button class="btn" data-close>Cancel</button><button class="btn on" id="t-save">Save</button></div></dialog>
+<dialog id="d-view" aria-label="Photo"><img id="w-img" alt=""><p id="w-text"></p><div class="end"><button class="btn" data-close>Close</button></div></dialog>
+<dialog id="d-edit" aria-labelledby="e-h"><form id="ef"><h2 id="e-h">Edit profile</h2>
+<div class="row"><div><input class="vh" type="file" id="e-photo" accept="image/*"><label class="btn" for="e-photo">Change photo</label></div><div><input class="vh" type="file" id="e-banner" accept="image/*"><label class="btn" for="e-banner">Change banner</label></div></div><p class="hint" id="e-files" style="padding:4px 0 0"></p>
+<div class="row" role="group" aria-label="Page theme" id="themes"><button type="button" class="btn" data-theme-pick="classic">Classic</button><button type="button" class="btn midnight" data-theme-pick="midnight">Midnight</button><button type="button" class="btn pink" data-theme-pick="pink">Hot pink</button></div>
+<label for="e-name">Name</label><input type="text" id="e-name" maxlength="40" required><label for="e-handle">Handle</label><input type="text" id="e-handle" maxlength="21" autocapitalize="none"><label for="e-city">City</label><input type="text" id="e-city" maxlength="60"><label for="e-tagline">Tagline</label><input type="text" id="e-tagline" maxlength="100"><label for="e-interests">Interests</label><input type="text" id="e-interests" maxlength="160"><label for="e-music">Music</label><input type="text" id="e-music" maxlength="160"><label for="e-mood">Mood</label><input type="text" id="e-mood" maxlength="60">
+<p id="e-err" class="err" role="alert" hidden></p><div class="end"><button type="button" class="btn" id="e-acct" style="margin-right:auto">Account</button><button type="button" class="btn" data-close>Cancel</button><button class="btn on" id="e-save">Save</button></div></form></dialog>
+<template id="coast"><svg role="img" aria-label="Banner photo: coast road at dusk" viewBox="0 0 368 270" preserveAspectRatio="xMidYMid slice">
+<rect width="368" height="270" fill="#6fb3d2"></rect><rect y="60" width="368" height="50" fill="#a9d3dc"></rect><rect y="96" width="368" height="20" fill="#f6d5a0"></rect>
+<circle cx="96" cy="96" r="22" fill="#fff1c4"></circle><rect y="116" width="368" height="154" fill="#1f6f8f"></rect>
+<path d="M0 150h90M60 180h70M20 214h80" stroke="#7fc0cf" stroke-width="3"></path>
+<path d="M368 70l-70 20-40 40-54 20-30 50-44 70h238z" fill="#6d7a45"></path><path d="M368 70l-70 20-40 40 110 10z" fill="#8b9a58"></path>
+<path d="M210 270c10-50 40-70 80-86 24-10 40-22 46-40l12 2c-4 26-22 42-46 54-30 16-44 36-46 70z" fill="#39404a"></path>
+<path d="M234 270c6-40 34-62 68-78 22-10 34-24 40-46" fill="none" stroke="#f6e2a6" stroke-width="3" stroke-dasharray="14 10"></path>
+</svg></template>
+<script src="vendor/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
