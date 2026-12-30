@@ -1,6 +1,6 @@
 # Rewind
 
-Friends' posts, newest first. No ads, no ranking. A static site (GitHub Pages) with accounts, posts and photos in Supabase.
+Friends' posts, newest first. No ads, no ranking. A static site (Cloudflare) with accounts, posts and photos in Supabase.
 
 - `index.html`, `app.js`, `app.css`, `privacy.html`: the site
 - `config.js`: the Supabase project address and **publishable** key. Never put a secret key in this repo.

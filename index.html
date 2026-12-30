@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"><link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="app.css">
 </head><body>
 <div id="app">
 <div id="note" role="status" hidden></div>
@@ -25,7 +25,7 @@
 <circle cx="116" cy="189" r="14" fill="#0b0810"></circle><circle cx="116" cy="189" r="7" fill="#8f8a9c"></circle><circle cx="226" cy="189" r="14" fill="#0b0810"></circle><circle cx="226" cy="189" r="7" fill="#8f8a9c"></circle>
 <rect x="255" y="173" width="8" height="6" fill="#ffe9b0"></rect>
 </svg><h1>rewind</h1></div>
-<div class="tabs two" id="a-tabs"><button data-auth="signup" aria-pressed="false">Sign up</button><button data-auth="login" aria-pressed="false">Log in</button></div>
+<div class="tabs" id="a-tabs"><button data-auth="signup" aria-pressed="false">Sign up</button><button data-auth="login" aria-pressed="false">Log in</button></div>
 <div id="closed" class="stack" hidden><h2 class="h">Invitation only</h2><p class="lead">Rewind is a small place for friends. To join, you need an invite link from someone who's already here.</p><p class="lead">Got a link? Open it, and this page turns into the sign up form.</p></div>
 <form id="af" class="stack">
 <p id="a-lead" class="lead"></p>
@@ -43,20 +43,20 @@
 <section id="v-welcome" class="view" hidden><header class="top solo"><h1>rewind</h1></header><div class="stack" id="welcome"></div></section>
 
 <section id="v-feed" class="view" aria-label="Feed" hidden>
-<header class="top"><button class="ic" data-go="me" aria-label="Your profile"><span class="sq" id="f-me"></span></button><h1>rewind</h1><button class="ic" data-go="new" aria-label="New post"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4H4v16h16v-8"/><path d="M9 15l1-4 9-9 3 3-9 9z"/></svg></button></header>
+<header class="top feed"><h1>rewind</h1><button class="ic" data-go="me" aria-label="Your profile"><span class="sq" id="f-me"></span></button></header>
 <div id="alerts"></div><div id="feed"></div></section>
 
 <section id="v-person" class="view" aria-label="Profile" hidden>
 <div class="pin"><div id="banner"></div><button id="back" aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500"><path d="M13 3l-7 7 7 7"/></svg></button>
-<div class="id"><div><div id="photo"></div><div id="facts"></div></div><div class="nm"><div><h1 id="p-name"></h1><p id="p-handle"></p></div><div id="p-btns"></div></div><div id="p-top"></div></div></div>
+<div class="hd"><div id="photo"></div><div id="p-btns"></div></div><div class="nm"><h1 id="p-name"></h1><p id="p-handle"></p><div id="p-top"></div></div></div>
+<div id="facts"></div>
 <div id="bio"></div>
-<div class="tabs" id="p-tabs" role="group" aria-label="Profile sections"><button data-tab="posts" aria-pressed="true">Posts</button><button data-tab="gallery" aria-pressed="false">Gallery</button><button data-tab="friends" aria-pressed="false">Friends</button></div>
-<div id="body"></div>
-<button id="bar" data-go="new">What are you up to?<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="4"/><path d="M8 6l1.5-2.500h5L16 6"/></svg></button></section>
+<div class="tabwrap" id="p-tabs"><div class="tabs" role="group" aria-label="Profile sections"><button data-tab="posts" aria-pressed="true">Posts</button><button data-tab="gallery" aria-pressed="false">Gallery</button><button data-tab="friends" aria-pressed="false">Friends</button></div></div>
+<div id="body"></div></section>
 
 <section id="v-new" class="view" aria-label="New post" hidden>
-<form id="f"><header class="top" style="margin:-12px -10px 0"><button type="button" class="plain" data-go="feed">Cancel</button><h1>New post</h1><button class="btn" id="send">Post</button></header>
-<div class="card"><label for="t" id="ask" style="font-weight:700;color:#1f3a5f">What are you up to?</label><textarea id="t" maxlength="140"></textarea><p id="left">140 characters left</p></div>
+<form id="f"><header class="top"><button type="button" class="plain" data-go="feed">Cancel</button><h1>New post</h1><button class="btn on" id="send">Post</button></header>
+<div class="card"><label for="t" id="ask">What are you up to?</label><textarea id="t" maxlength="140"></textarea><p id="left">140 characters left</p></div>
 <div class="row" role="group" aria-label="What to add" id="kinds"><button type="button" class="btn" data-kind="text">Just text</button><button type="button" class="btn" data-kind="photo">Photo</button><button type="button" class="btn" data-kind="poll">Poll</button></div>
 <p id="err" class="err" role="alert" hidden></p>
 <div class="card" id="c-photo" hidden><input class="vh" type="file" id="file" accept="image/*"><label class="btn" for="file" id="pick">Choose a photo</label>
@@ -73,11 +73,11 @@
 <section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="account"></div></section>
 <section id="v-reports" class="view" aria-label="Reports" hidden><header class="top"><button class="plain" data-go="feed">Back</button><h1>Reports</h1></header><div id="reports"></div></section>
 
-<nav aria-label="Main" id="nav" hidden><button data-go="feed"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M2 11L12 2l10 9h-3v10H5V11z"/></svg>Home</button><button data-go="new"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg>Post</button><button data-go="me"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="7" r="5"/><path d="M2 22c0-6 4-9 10-9s10 3 10 9z"/></svg>Me<span id="dot" hidden></span></button></nav>
+<nav aria-label="Main" id="nav" hidden><button data-go="feed" aria-label="Home"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><button data-go="new" class="add" aria-label="New post"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-go="me" aria-label="Me"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg><span id="dot" hidden></span></button></nav>
 <div id="toast" role="status" hidden></div>
 </div>
 
-<dialog id="d-post" aria-labelledby="x-h"><h2 id="x-h">Edit post</h2><label class="vh" for="x-text">Post text</label><textarea id="x-text" maxlength="140"></textarea><div class="sw" style="margin-top:10px"><div><b>Ask who's joining</b><p id="xj-note"></p></div><button type="button" role="switch" id="xj" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div><div class="end"><button class="btn" id="x-del" style="margin-right:auto;color:#a3192e;border-color:#a3192e">Delete post</button><button class="btn" data-close>Cancel</button><button class="btn on" id="x-save">Save</button></div></dialog>
+<dialog id="d-post" aria-labelledby="x-h"><h2 id="x-h">Edit post</h2><label class="vh" for="x-text">Post text</label><textarea id="x-text" maxlength="140"></textarea><div class="sw" style="margin-top:10px"><div><b>Ask who's joining</b><p id="xj-note"></p></div><button type="button" role="switch" id="xj" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div><div class="end"><button class="btn" id="x-del" style="margin-right:auto">Delete post</button><button class="btn" data-close>Cancel</button><button class="btn on" id="x-save">Save</button></div></dialog>
 <dialog id="d-ask" aria-labelledby="a-h"><h2 id="a-h"></h2><p id="a-p"></p><div class="end"><button class="btn" data-close>Cancel</button><button class="btn bad" id="a-yes">Delete</button></div></dialog>
 <dialog id="d-menu" aria-labelledby="m-h"><h2 id="m-h"></h2><div id="m-list" class="menu"></div><div class="end"><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="d-report" aria-labelledby="r-h"><form id="rf"><h2 id="r-h">Report this</h2><label for="r-why">What's wrong with it?</label><textarea id="r-why" maxlength="300" required></textarea><p class="hint" style="padding:6px 0 0">Only James sees this. The other person isn't told.</p><div class="end"><button type="button" class="btn" data-close>Cancel</button><button class="btn on">Send report</button></div></form></dialog>
