@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     J.goto('https://rewind.test/#feed');J.wait_for_selector('.getapp');J.wait_for_timeout(300);print('home opens at top:',J.evaluate('scrollY')==0);shot(J,'getapp');J.click('.getapp [data-install]');J.wait_for_selector('#d-app[open]');shot(J,'how');J.click('#i-ok')
     J.evaluate("window.__p=0;const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__p=1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)");J.click('.getapp [data-install]');J.wait_for_timeout(200);print('install prompt opens:',J.evaluate('window.__p')==1,'strip gone:',J.locator('.getapp').count()==0)
     I=b.new_context(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,storage_state=J.context.storage_state(),user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1').new_page();I.route('**/*',handle);I.goto('https://rewind.test/');I.evaluate("localStorage.removeItem('rw-app')");I.reload();I.wait_for_selector('.getapp');I.click('.getapp [data-install]');I.wait_for_selector('#d-app[open]');shot(I,'ios');print('iPhone steps:',I.inner_text('#i-how').replace('\n',' / '));I.context.close()
-    for h in('feed','friends','new','me'):
+    for h in('feed','friends','gallery','me'):
         J.goto('https://rewind.test/#'+h);J.wait_for_timeout(700);g=J.evaluate("(()=>{const n=document.querySelector('nav').getBoundingClientRect(),b=document.querySelector('#blob').getBoundingClientRect(),t=document.querySelector('nav [aria-current]').getBoundingClientRect();return [b.top-n.top,n.bottom-b.bottom,b.left-t.left,t.right-b.right,b.left-n.left,n.right-b.right].map(x=>+x.toFixed(1))})()");print('slider gaps',h,g)
     X=phone('noinvite');X.goto('https://rewind.test/');X.wait_for_selector('#v-auth:not([hidden])');X.click('[data-auth=signup]');X.wait_for_selector('#closed:not([hidden])');shot(X,'closed');print('closed door, form hidden:',not X.is_visible('#af'));X.click('[data-auth=login]');print('login form back:',X.is_visible('#a-go'))
     M=phone('maya');signup(M,'Maya Torres','maya',code=code);M.wait_for_timeout(200);print('lead:',M.inner_text('#a-lead'));M.click('#a-go');M.wait_for_selector('.first');shot(M,'welcome');M.click('#b-welcome [data-go=feed]');M.wait_for_selector('.post');M.click('[data-act=join]');M.click('[data-act=like]');M.click('.say');M.fill('.cm input','I want a donut <b>');M.click('.cm .btn');M.wait_for_selector('.cm .c');shot(M,'feed');print('maya photo loaded:',M.evaluate("document.querySelector('.pic img').naturalWidth>0"))
@@ -55,6 +55,7 @@ with sync_playwright() as pw:
     M.goto('https://rewind.test/#feed');M.click('#v-feed .ask');M.wait_for_selector('#v-new:not([hidden])');M.click('[data-kind=poll]');M.fill('#t','Coast or canyon?');M.fill('#ch0','Coast');M.fill('#ch1','Canyon');M.click('#send');M.wait_for_timeout(300)
     D=phone('dre');signup(D,'Dre Colby','dre',code=code);D.click('#a-go');D.wait_for_selector('.first');D.click('#b-welcome [data-go=add]');D.fill('#q','maya');D.wait_for_selector('[data-ask]');shot(D,'add');D.click('[data-ask=maya]');D.wait_for_selector('[data-cancel]');D.fill('#q','Cousin Rico');D.wait_for_selector('#add-name');D.wait_for_timeout(500);D.click('#add-name');D.wait_for_timeout(200)
     D.click('nav [data-go=feed]');D.wait_for_selector('.post');print('dre before accept sees',D.locator('.post').count(),'post')
+    M.click('nav [data-go=gallery]');M.wait_for_selector('#b-gallery .pic img[src]');M.wait_for_timeout(500);shot(M,'album');M.click('#b-gallery .pic');M.wait_for_selector('#d-view[open]');shot(M,'albumview');print('gallery photo by:',M.inner_text('#w-who b'));M.click('#w-who [data-u]');M.wait_for_timeout(400);print('goes to page:',M.inner_text('#p-name'),'| popup closed:',not M.is_visible('#d-view'))
     M.goto('https://rewind.test/#friends');M.reload();M.wait_for_selector('[data-yes]');shot(M,'friends');M.click('[data-yes]');M.wait_for_timeout(400)
     D.reload();D.wait_for_selector('.post');D.wait_for_timeout(300);print('dre after accept sees',D.locator('.post').count());D.click('.opt >> nth=0');D.wait_for_timeout(200);print(D.inner_text('.poll').replace('\n',' '))
     D.click('.post >> nth=0 >> .name');D.wait_for_selector('#p-top8');D.click('#p-top8');D.wait_for_timeout(400);shot(D,'mayapage');print(D.inner_text('#p-top8'))
@@ -67,7 +68,7 @@ with sync_playwright() as pw:
     D.goto('https://rewind.test/#account');D.click('#logout');D.wait_for_selector('#v-auth:not([hidden])');D.fill('#a-email','dre@example.com');D.fill('#a-pass','longpassword');D.click('#a-go');D.wait_for_selector('#v-feed:not([hidden])')
     for w in(320,360,1000):
         J.set_viewport_size({'width':w,'height':780})
-        for h in('feed','me','friends','new','add','account'):
+        for h in('feed','me','friends','gallery','new','add','account'):
             J.goto('https://rewind.test/#'+h);J.wait_for_timeout(200);o=J.evaluate('document.documentElement.scrollWidth-innerWidth')
             if o>0: print('OVERFLOW',w,h,o)
     b.close()

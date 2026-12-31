@@ -65,6 +65,8 @@
 <div class="card sw"><div><b>Ask who's joining</b><p id="j-note"></p></div><button type="button" role="switch" id="j" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div>
 <p class="hint">Your friends see this at the top of their feeds, newest first. They can repost it to their friends.</p></form></section>
 
+<section id="v-gallery" class="view" aria-label="Gallery" hidden><header class="top feed"><h1>Gallery</h1></header><div id="b-gallery"></div></section>
+
 <section id="v-friends" class="view" aria-label="Friends" hidden><header class="top feed"><h1>Friends</h1><button class="btn on" data-go="add">Add a friend</button></header><div id="b-friends"></div></section>
 
 <section id="v-add" class="view" aria-label="Add a friend" hidden><header class="top"><button class="plain" data-go="friends">Back</button><h1>Add a friend</h1></header><div class="stack">
@@ -75,7 +77,7 @@
 <section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="b-account"></div></section>
 <section id="v-reports" class="view" aria-label="Reports" hidden><header class="top"><button class="plain" data-go="feed">Back</button><h1>Reports</h1></header><div id="b-reports"></div></section>
 
-<nav aria-label="Main" id="nav" hidden><span id="blob" aria-hidden="true"></span><button data-go="feed" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/></svg></button><button data-go="friends" aria-label="Friends"><svg aria-hidden="true" viewBox="0 0 24 24" class="shake"><circle cx="5.400" cy="6" r="2.400"/><circle cx="18.600" cy="6" r="2.400"/><path d="M2.500 19.500v-5.500a2.900 2.900 0 0 1 5-2l3.200 3.300a1.500 1.500 0 0 0 2.200 0l3.600-3.300a2.900 2.900 0 0 1 5 2v5.500M10.900 12.700l2.500 2.200M8 19.500v-3.200M16 19.500v-3.200"/></svg><span id="dot" hidden></span></button><button data-go="me" aria-label="Me"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8.300" r="3.700"/><path d="M5 19.500c.7-3.600 3.300-5.500 7-5.500s6.300 1.900 7 5.500"/></svg></button></nav>
+<nav aria-label="Main" id="nav" hidden><span id="blob" aria-hidden="true"></span><button data-go="feed" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/></svg></button><button data-go="friends" aria-label="Friends"><svg aria-hidden="true" viewBox="0 0 24 24" class="shake"><circle cx="5.400" cy="6" r="2.400"/><circle cx="18.600" cy="6" r="2.400"/><path d="M2.500 19.500v-5.500a2.900 2.900 0 0 1 5-2l3.200 3.300a1.500 1.500 0 0 0 2.200 0l3.600-3.300a2.900 2.900 0 0 1 5 2v5.500M10.900 12.700l2.500 2.200M8 19.500v-3.200M16 19.500v-3.200"/></svg><span id="dot" hidden></span></button><button data-go="gallery" aria-label="Gallery"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="3.500"/><circle cx="8.700" cy="9.500" r="1.600"/><path d="M4 16.500l4.200-3.700 3.300 2.900 3.800-4 5 4.800"/></svg></button><button data-go="me" aria-label="Me"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8.300" r="3.700"/><path d="M5 19.500c.7-3.600 3.300-5.500 7-5.500s6.300 1.900 7 5.500"/></svg></button></nav>
 <div id="toast" role="status" hidden></div>
 </div>
 
@@ -86,7 +88,7 @@
 <dialog id="d-menu" aria-labelledby="m-h"><h2 id="m-h"></h2><div id="m-list" class="menu"></div><div class="end"><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="d-report" aria-labelledby="r-h"><form id="rf"><h2 id="r-h">Report this</h2><label for="r-why">What's wrong with it?</label><textarea id="r-why" maxlength="300" required></textarea><p class="hint" style="padding:6px 0 0">Only James sees this. The other person isn't told.</p><div class="end"><button type="button" class="btn" data-close>Cancel</button><button class="btn on">Send report</button></div></form></dialog>
 <dialog id="d-top" aria-labelledby="t-h"><h2 id="t-h">Your Top 8</h2><div id="t-list"></div><div class="end"><button class="btn" data-close>Cancel</button><button class="btn on" id="t-save">Save</button></div></dialog>
-<dialog id="d-view" aria-label="Photo"><img id="w-img" alt=""><p id="w-text"></p><div class="end"><button class="btn" data-close>Close</button></div></dialog>
+<dialog id="d-view" aria-label="Photo"><img id="w-img" alt=""><p id="w-who"></p><p id="w-text"></p><div class="end"><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="d-edit" aria-labelledby="e-h"><form id="ef"><h2 id="e-h">Edit profile</h2>
 <div class="pics"><span class="pv" id="pv-photo"></span><b>Photo</b><button type="button" class="btn" data-adjust="photo">Adjust</button><input class="vh" type="file" id="e-photo" accept="image/*"><label class="btn" for="e-photo">Change</label></div>
 <div class="pics"><span class="pv wide" id="pv-banner"></span><b>Banner</b><button type="button" class="btn" data-adjust="banner">Adjust</button><input class="vh" type="file" id="e-banner" accept="image/*"><label class="btn" for="e-banner">Change</label></div>

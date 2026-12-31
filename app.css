@@ -92,3 +92,5 @@ dialog{width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:
 #k-f{position:relative;overflow:hidden;width:100%;margin:10px auto 0;background:#000;touch-action:none;cursor:grab}#k-f.round{width:min(100%,290px);aspect-ratio:1;border-radius:32%}#k-f.wide{aspect-ratio:3.3;border-radius:18px}#k-i{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}#k-me{display:none}.wide #k-me{display:block;position:absolute;left:2.700%;top:66%;width:23.500%;aspect-ratio:1;border:2px dashed #fff;border-radius:32%;background:rgba(0,0,0,.35);pointer-events:none}
 .zoom{display:flex;align-items:center;gap:12px;margin-top:12px;font-size:14px;font-weight:700}.zoom input{flex:1;height:38px;accent-color:var(--fill)}
 .row.colors{grid-auto-columns:auto}.colors .btn{padding:0 10px}
+
+#w-who:not([hidden]){display:flex;align-items:center;justify-content:space-between;white-space:normal}#w-who span{color:var(--muted);font-size:13px}#w-who .sq{color:#fff}

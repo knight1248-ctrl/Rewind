@@ -43,6 +43,9 @@ await call(M,'report',{p_reason:'spam',p_post:pD.id});let r=await call(J,'report
 // raw access
 for(const u of[null,S])for(const t of['profiles','posts','comments','friendships','reports','settings'])await no(`raw ${t}`,as(u,`select * from app.${t}`),'permission denied');
 await no('helper direct',as(S,`select app.post_json('${pM.id}','${M}',null,now())`));for(const g of['me','feed','reports_list'])await no('anon '+g,call(null,g),'permission denied');await no('trigger helper',as(S,`select app.befriend('${S}','${M}',true,true)`));
+// everyone's photos together
+const gp='cccccccc-dddd-eeee.jpg',shot=(w)=>call(w,'new_post',{p:{kind:'photo',text:'pic',photo:`p/${w}/${gp}`,w:10,h:10}});await shot(M);await shot(J);
+{const ma=await call(M,'album'),st=await call(S,'album'),has=(l,w)=>l.some(x=>x.photo===`p/${w}/${gp}`);ok('album has mine',has(ma,M));ok('album has a friend I follow',has(ma,J));ok('strangers photos stay out',!has(st,M));ok('album newest first',ma[0].photo===`p/${J}/${gp}`);ok('album says whose',ma[0].who.handle==='james');await no('anon album',call(null,'album'),'permission denied');}
 // page colors and picture positions
 const okj='aaaaaaaa-bbbb-cccc.jpg'.replace('.jpg','-dddd.jpg'),jp={name:'James',handle:'james',photo:`a/${J}/${okj}`,bg:'#0b1f4d',ink:'#ffffff',crop:{photo:{src:`o/${J}/${okj}`,x:.4,y:.6,z:1.5}}};
 let jm=await call(J,'save_profile',{p:jp});ok('colors saved',jm.bg==='#0b1f4d'&&jm.ink==='#ffffff');ok('position saved',jm.crop.photo.src===`o/${J}/${okj}`&&jm.crop.photo.z===1.5);
