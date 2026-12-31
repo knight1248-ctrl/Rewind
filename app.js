@@ -142,6 +142,8 @@ const route = async () => { if (!me) return; const h = location.hash.slice(1) ||
   if (h === 'friends' || h === 'me-friends') { if (person?.h !== me.handle) person = { h: me.handle }; tab = 'friends'; show('friends'); draw(true); return run(() => loadPerson(me.handle)); }
   if (h === 'me' || /^u-[a-z0-9_]{2,20}$/.test(h)) { const who = h.startsWith('u-') ? h.slice(2) : me.handle; if (person?.h !== who) person = { h: who }; tab = 'posts'; show('person'); draw(true); try { await loadPerson(who); } catch (e) { if (!gate(e)) { toast(why(e)); if (e.message === 'NOT_FOUND') go('feed'); } } return; }
   show('feed'); draw(true); run(async () => { await loadFeed(); draw(); }, () => { if (!feed) $('b-feed').innerHTML = '<div class="empty"><b>Your feed did not load</b><button class="btn on" data-go="feed">Try again</button></div>'; }); };
+// Tapping the logo jumps to the top and gets the newest posts.
+$('logo').onclick = async () => { const b = $('logo'); if (b.classList.contains('spin')) return; b.classList.add('spin'); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); const top = feed?.[0]?.id; await Promise.all([run(async () => { await refresh(); if (feed?.[0]?.id === top) toast('Nothing new yet.'); }), new Promise((r) => setTimeout(r, 600))]); b.classList.remove('spin'); };
 const go = (h) => { if (location.hash.slice(1) === h || (!location.hash && h === 'feed')) route(); else location.hash = h; };
 addEventListener('hashchange', route);
 
