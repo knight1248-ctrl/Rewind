@@ -96,3 +96,6 @@ dialog{width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:
 .tally{font-size:22px;font-weight:800}
 
 #logo{min-height:44px;margin:0 -8px;padding:0 8px;letter-spacing:inherit;touch-action:manipulation}#logo.spin{animation:back .6s ease-in-out infinite}@keyframes back{0%,100%{transform:none;opacity:1}50%{transform:translateX(-5px);opacity:.45}}
+
+/* the logo: height follows the heading's text size */
+.wm,.hero .wm{display:block;height:.818em;width:3.012em;overflow:visible}.hero h1{padding-top:8px}.hero{--wmdot:#2347d9}

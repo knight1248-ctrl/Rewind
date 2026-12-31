@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="apple-mobile-web-app-title" content="Rewind"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="app.css">
-</head><body>
+</head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="wm" viewBox="51 -806 3012 818"><path d="M51 0V-500H207V-407Q238 -454 286 -478Q334 -502 384 -502V-350Q338 -350 297.5 -340Q257 -330 232 -309.5Q207 -289 207 -257V0ZM658.6 12Q580.6 12 520.6 -21.5Q460.6 -55 426.6 -114Q392.6 -173 392.6 -250Q392.6 -328 427.1 -387Q461.6 -446 521.6 -479Q581.6 -512 660.6 -512Q731.6 -512 788.6 -478Q845.6 -444 879.1 -377Q912.6 -310 912.6 -210H554.6Q559.6 -167 590.1 -141.5Q620.6 -116 662.6 -116Q699.6 -116 725.1 -132.5Q750.6 -149 760.6 -174L898.6 -127Q878.6 -80 842.1 -49Q805.6 -18 758.6 -3Q711.6 12 658.6 12ZM558.6 -314H749.6Q745.6 -344 730.6 -361.5Q715.6 -379 695.6 -386.5Q675.6 -394 655.6 -394Q636.6 -394 615.6 -386.5Q594.6 -379 579.1 -361.5Q563.6 -344 558.6 -314ZM1077.2 0 907.2 -500H1066.2L1158.2 -208L1250.2 -500H1404.2L1493.2 -215L1587.2 -500H1746.2L1575.2 0H1422.2L1326.2 -313L1230.2 0ZM1785.8 0V-500H1941.8V0ZM2022.4 0V-500H2169.4L2175.4 -436Q2200.4 -472 2236.4 -492Q2272.4 -512 2317.4 -512Q2377.4 -512 2418.4 -487.5Q2459.4 -463 2479.9 -413Q2500.4 -363 2500.4 -285V0H2344.4V-256Q2344.4 -296 2335.4 -319.5Q2326.4 -343 2309.9 -354Q2293.4 -365 2269.4 -366Q2224.4 -367 2201.4 -341.5Q2178.4 -316 2178.4 -264V0ZM2765 12Q2695 12 2644.5 -19.5Q2594 -51 2566.5 -110Q2539 -169 2539 -250Q2539 -332 2566.5 -390.5Q2594 -449 2644.5 -480.5Q2695 -512 2765 -512Q2812 -512 2847.5 -493.5Q2883 -475 2907 -441V-700H3063V0H2914L2910 -63Q2887 -27 2850 -7.5Q2813 12 2765 12ZM2806 -132Q2834 -132 2855.5 -145Q2877 -158 2890.5 -182.5Q2904 -207 2907 -237V-263Q2904 -293 2890.5 -317Q2877 -341 2855 -354.5Q2833 -368 2805 -368Q2775 -368 2751.5 -353Q2728 -338 2714.5 -311.5Q2701 -285 2701 -250Q2701 -215 2715 -188.5Q2729 -162 2752.5 -147Q2776 -132 2806 -132Z" fill="currentColor"/><circle cx="1864" cy="-692" r="114" fill="var(--wmdot,var(--accent))"/></symbol></svg>
 <div id="app">
 <div id="note" role="status" hidden></div>
 <p id="boot" class="empty">Loading Rewind…</p>
@@ -24,7 +24,7 @@
 <path d="M126 167l17-12c7-4 13-6 21-6v18zM171 149c15 0 25 5 35 17l-35 1z" fill="#f2a06a"></path>
 <circle cx="116" cy="189" r="14" fill="#0b0810"></circle><circle cx="116" cy="189" r="7" fill="#8f8a9c"></circle><circle cx="226" cy="189" r="14" fill="#0b0810"></circle><circle cx="226" cy="189" r="7" fill="#8f8a9c"></circle>
 <rect x="255" y="173" width="8" height="6" fill="#ffe9b0"></rect>
-</svg><h1>rewind</h1></div>
+</svg><h1><svg class="wm" role="img" aria-label="rewind"><use href="#wm"/></svg></h1></div>
 <div class="tabs" id="a-tabs"><button data-auth="signup" aria-pressed="false">Sign up</button><button data-auth="login" aria-pressed="false">Log in</button></div>
 <div id="closed" class="stack" hidden><h2 class="h">Invitation only</h2><p class="lead">Rewind is a small place for friends. To join, you need an invite link from someone who's already here.</p><p class="lead">Got a link? Open it, and this page turns into the sign up form.</p></div>
 <form id="af" class="stack">
@@ -40,10 +40,10 @@
 <p class="hint" id="a-foot">James made Rewind, so he starts out on your friends list and can see your posts. You can take him off any time. <a href="privacy.html">Privacy</a></p>
 </form></section>
 
-<section id="v-welcome" class="view" hidden><header class="top solo"><h1>rewind</h1></header><div class="stack" id="b-welcome"></div></section>
+<section id="v-welcome" class="view" hidden><header class="top solo"><h1><svg class="wm" role="img" aria-label="rewind"><use href="#wm"/></svg></h1></header><div class="stack" id="b-welcome"></div></section>
 
 <section id="v-feed" class="view" aria-label="Feed" hidden>
-<header class="top feed"><h1><button class="bare" id="logo" aria-label="Rewind, refresh the feed">rewind</button></h1><button class="ic" data-go="me" aria-label="Your profile"><span class="sq" id="f-me"></span></button></header>
+<header class="top feed"><h1><button class="bare" id="logo" aria-label="Rewind, refresh the feed"><svg class="wm" aria-hidden="true"><use href="#wm"/></svg></button></h1><button class="ic" data-go="me" aria-label="Your profile"><span class="sq" id="f-me"></span></button></header>
 <button class="ask" data-go="new">What are you up to?<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="4"/><circle cx="12" cy="13" r="3.500"/><path d="M8 6l1.500-2.500h5L16 6"/></svg></button><div id="alerts"></div><div id="b-feed"></div></section>
 
 <section id="v-person" class="view" aria-label="Profile" hidden>
