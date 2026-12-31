@@ -306,16 +306,6 @@ begin
     from (select * from app.posts where author = x and photo is not null order by created_at desc limit 300) z);
 end $$;
 
--- Photos from you and the friends you follow, together.
-create function public.album(p_before timestamptz default null) returns jsonb language plpgsql stable security definer set search_path = '' as $$
-declare u uuid := app.uid();
-begin
-  return (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'photo', photo, 'filter', filter, 'text', text, 'sort', created_at, 'who', app.mini(author)) order by created_at desc, id), '[]')
-    from (select * from app.posts p where photo is not null and (p_before is null or created_at < p_before)
-      and (author = u or (author in (select them from app.pairs where me = u and follows) and not app.hidden(u, author)))
-      order by created_at desc, id limit 60) z);
-end $$;
-
 create function public.get_comments(p_post uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := app.uid();
 begin
@@ -557,7 +547,7 @@ create policy "rewind remove photos" on storage.objects for delete to authentica
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'app' or (n.nspname = 'public' and p.proname in ('check_signup', 'who_invited', 'me', 'save_profile', 'new_invite', 'delete_account', 'feed', 'user_posts',
-      'gallery', 'album', 'get_comments', 'new_post', 'edit_post', 'delete_post', 'tap', 'vote', 'add_comment', 'delete_comment', 'person', 'friends_list', 'find_people', 'ask_friend',
+      'gallery', 'get_comments', 'new_post', 'edit_post', 'delete_post', 'tap', 'vote', 'add_comment', 'delete_comment', 'person', 'friends_list', 'find_people', 'ask_friend',
       'answer_friend', 'unfriend', 'set_follow', 'set_top8', 'add_name', 'remove_name', 'block', 'unblock', 'report', 'reports_list', 'settle_report', 'set_invite_only', 'can_see_photo', 'can_add_photo'))
   loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
