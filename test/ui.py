@@ -29,7 +29,7 @@ with sync_playwright() as pw:
         p.goto(url+code);p.wait_for_selector('#v-auth:not([hidden])');p.click('[data-auth=signup]');p.fill('#a-name',name);p.fill('#a-handle','@'+h);p.fill('#a-email',h+'@example.com');p.fill('#a-pass','longpassword');p.check('#a-age')
     shot=lambda p,n:(p.wait_for_timeout(250),p.screenshot(path=f'/tmp/u_{n}.png'))
     J=phone('james');signup(J,'James','james');shot(J,'signup');J.click('#a-go');J.wait_for_selector('#v-feed:not([hidden])')
-    J.click('nav [data-go=me]');J.click('#edit');J.fill('#e-tagline','Windows down, music up.');J.set_input_files('#e-photo','/tmp/t.jpg');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(300);shot(J,'me')
+    J.click('nav [data-go=me]');J.click('#edit');J.fill('#e-tagline','Windows down, music up.');J.set_input_files('#e-photo','/tmp/t.jpg');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(300);shot(J,'me');J.click('.gear');J.wait_for_selector('#logout');print('gear opens Account: True');J.click('#v-account [data-go=me]');J.wait_for_selector('.gear')
     J.click('nav [data-go=new]');J.fill('#t',"Cars and coffee Sunday. Who's in?");J.click('#j');J.click('[data-kind=photo]');J.set_input_files('#file','/tmp/t.jpg');J.wait_for_selector('#prev:not([hidden])');J.click('#send');J.wait_for_selector('.post')
     J.goto('https://rewind.test/#add');J.click('#copy');J.wait_for_timeout(200);code='?i='+J.evaluate("document.getElementById('link').value").split('?i=')[1]
     import cv2;scan=lambda f:cv2.QRCodeDetector().detectAndDecode(cv2.imread(f))[0]
