@@ -239,7 +239,8 @@ begin
     'invite', (select invite from app.profiles where id = u), 'crop', (select crop from app.profiles where id = u),
     'requests', (select count(*) from app.friendships where status = 'pending' and u in (a, b) and asked_by <> u),
     'invite_only', (select invite_only from app.settings),
-    'reports', case when (select is_owner from app.profiles where id = u) then (select count(*) from app.reports where not done) else 0 end);
+    'reports', case when (select is_owner from app.profiles where id = u) then (select count(*) from app.reports where not done) else 0 end)
+    || case when (select is_owner from app.profiles where id = u) then jsonb_build_object('members', (select count(*) from app.profiles where not banned)) else '{}'::jsonb end;   -- only the owner is sent the count
 end $$;
 
 create function public.save_profile(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$

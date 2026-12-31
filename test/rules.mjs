@@ -43,6 +43,7 @@ await call(M,'report',{p_reason:'spam',p_post:pD.id});let r=await call(J,'report
 // raw access
 for(const u of[null,S])for(const t of['profiles','posts','comments','friendships','reports','settings'])await no(`raw ${t}`,as(u,`select * from app.${t}`),'permission denied');
 await no('helper direct',as(S,`select app.post_json('${pM.id}','${M}',null,now())`));for(const g of['me','feed','reports_list'])await no('anon '+g,call(null,g),'permission denied');await no('trigger helper',as(S,`select app.befriend('${S}','${M}',true,true)`));
+ok('owner sees the member count',(await call(J,'me')).members===(await db.query('select count(*)::int c from app.profiles where not banned')).rows[0].c);ok('nobody else gets the count',!('members' in await call(M,'me'))&&!('members' in await call(M,'person',{p_handle:'james'})));
 // page colors and picture positions
 const okj='aaaaaaaa-bbbb-cccc.jpg'.replace('.jpg','-dddd.jpg'),jp={name:'James',handle:'james',photo:`a/${J}/${okj}`,bg:'#0b1f4d',ink:'#ffffff',crop:{photo:{src:`o/${J}/${okj}`,x:.4,y:.6,z:1.5}}};
 let jm=await call(J,'save_profile',{p:jp});ok('colors saved',jm.bg==='#0b1f4d'&&jm.ink==='#ffffff');ok('position saved',jm.crop.photo.src===`o/${J}/${okj}`&&jm.crop.photo.z===1.5);

@@ -137,7 +137,7 @@ const route = async () => { if (!me) return; const h = location.hash.slice(1) ||
   if (h === 'new') { show('new'); return drawNew(); }
   if (h === 'welcome') { show('welcome'); return drawWelcome(); }
   if (h === 'add') { show('add'); $('q').value = ''; $('found').innerHTML = ''; $('link').hidden = true; $('copy').textContent = 'Copy link'; $('qr').innerHTML = qrHTML(); return run(drawWaiting); }
-  if (h === 'account') { show('account'); return run(drawAccount); }
+  if (h === 'account') { show('account'); return run(async () => { if (me.owner) await loadMe(); await drawAccount(); }); }
   if (h === 'reports' && me.owner) { show('reports'); return run(drawReports); }
   if (h === 'friends' || h === 'me-friends') { if (person?.h !== me.handle) person = { h: me.handle }; tab = 'friends'; show('friends'); draw(true); return run(() => loadPerson(me.handle)); }
   if (h === 'me' || /^u-[a-z0-9_]{2,20}$/.test(h)) { const who = h.startsWith('u-') ? h.slice(2) : me.handle; if (person?.h !== who) person = { h: who }; tab = 'posts'; show('person'); draw(true); try { await loadPerson(who); } catch (e) { if (!gate(e)) { toast(why(e)); if (e.message === 'NOT_FOUND') go('feed'); } } return; }
@@ -248,7 +248,7 @@ $('t-save').onclick = () => run(async () => { await setTop(topList); $('d-top').
 
 /* ---- account and reports ---- */
 const drawAccount = async () => { const f = await rpc('friends_list'); $('b-account').innerHTML = `<div class="soft"><h2>Your QR code</h2><p>Invite as many people as you like. Anyone who joins with it becomes your friend.</p><div class="qr">${qrHTML()}</div><button class="btn" id="new-link">Make a new code</button><p class="hint" style="padding:6px 0 0">A new one turns off your old QR code and link.</p></div>
-${me.owner ? `<div class="card sw"><div><b>Invite only</b><p>${me.invite_only ? 'People need an invite to join.' : 'Anyone can join.'}</p></div><button role="switch" id="inv-only" aria-checked="${me.invite_only}" aria-label="Invite only"><i></i></button></div>` : ''}
+${me.owner ? `<div class="card sw"><div><b>Members</b><p>Only you can see this.</p></div><b class="tally">${(me.members ?? 0).toLocaleString('en-US')}</b></div><div class="card sw"><div><b>Invite only</b><p>${me.invite_only ? 'People need an invite to join.' : 'Anyone can join.'}</p></div><button role="switch" id="inv-only" aria-checked="${me.invite_only}" aria-label="Invite only"><i></i></button></div>` : ''}
 ${installed() ? '' : '<div class="card sw"><div><b>Rewind app</b><p>Put Rewind on your home screen.</p></div><button class="btn on" data-install>Install</button></div>'}
 <div class="card"><h2>Day and night</h2><p class="hint" style="padding:0 0 8px">Auto is white and blue by day, and black and blue after sunset.</p><div class="row" role="group" aria-label="Day and night">${[['auto', 'Auto'], ['day', 'Day'], ['night', 'Night']].map(([k, t]) => `<button class="btn" data-look="${k}" aria-pressed="${DAY.look() === k}">${t}</button>`).join('')}</div></div>
 <div><h2>Blocked people</h2>${f.blocked.length ? f.blocked.map((p) => `<div class="prow"><span class="who2">${face(p, 38)}<b>${esc(p.name)}</b></span><button class="btn" data-unblock="${esc(p.handle)}">Unblock</button></div>`).join('') : '<p>No one.</p>'}</div>
