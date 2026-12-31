@@ -67,7 +67,7 @@
 
 <section id="v-add" class="view" aria-label="Add a friend" hidden><header class="top"><button class="plain" data-go="me-friends">Back</button><h1>Add a friend</h1></header><div class="stack">
 <div><label for="q">Type a name or @handle</label><input type="text" id="q" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false"></div><div id="found"></div>
-<div class="soft"><h2>Invite someone</h2><p>Send your invite link. When they join with it, you're friends right away.</p><button class="btn on big" id="copy">Copy invite link</button><input type="text" id="link" readonly aria-label="Your invite link" hidden></div>
+<div class="soft"><h2>Invite someone</h2><p>Have them point their phone camera at this. When they join, you're friends right away.</p><div class="qr" id="qr"></div><div class="row"><button class="btn on" id="share">Send QR code</button><button class="btn" id="copy">Copy link</button></div><input type="text" id="link" readonly aria-label="Your invite link" hidden></div>
 <div id="waiting"></div></div></section>
 
 <section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="account"></div></section>
@@ -96,5 +96,5 @@
 <path d="M210 270c10-50 40-70 80-86 24-10 40-22 46-40l12 2c-4 26-22 42-46 54-30 16-44 36-46 70z" fill="#39404a"></path>
 <path d="M234 270c6-40 34-62 68-78 22-10 34-24 40-46" fill="none" stroke="#f6e2a6" stroke-width="3" stroke-dasharray="14 10"></path>
 </svg></template>
-<script src="vendor/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script src="vendor/supabase.js"></script><script src="vendor/qrcode.js"></script><script src="config.js"></script><script src="app.js"></script>
 </body></html>

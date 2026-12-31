@@ -32,6 +32,11 @@ with sync_playwright() as pw:
     J.click('nav [data-go=me]');J.click('#edit');J.fill('#e-tagline','Windows down, music up.');J.set_input_files('#e-photo','/tmp/t.jpg');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(300);shot(J,'me')
     J.click('nav [data-go=new]');J.fill('#t',"Cars and coffee Sunday. Who's in?");J.click('#j');J.click('[data-kind=photo]');J.set_input_files('#file','/tmp/t.jpg');J.wait_for_selector('#prev:not([hidden])');J.click('#send');J.wait_for_selector('.post')
     J.goto('https://rewind.test/#add');J.click('#copy');J.wait_for_timeout(200);code='?i='+J.evaluate("document.getElementById('link').value").split('?i=')[1]
+    import cv2;scan=lambda f:cv2.QRCodeDetector().detectAndDecode(cv2.imread(f))[0]
+    want=J.evaluate("document.getElementById('link').value");J.locator('#qr').screenshot(path='/tmp/u_qr.png');print('QR on page scans:',scan('/tmp/u_qr.png')==want)
+    J.evaluate("navigator.canShare=()=>false")
+    with J.expect_download() as d: J.click('#share')
+    d.value.save_as('/tmp/u_qrfile.png');print('QR picture scans:',scan('/tmp/u_qrfile.png')==want);J.evaluate("scrollTo(0,0)");shot(J,'addqr')
     X=phone('noinvite');X.goto('https://rewind.test/');X.wait_for_selector('#v-auth:not([hidden])');X.click('[data-auth=signup]');X.wait_for_selector('#closed:not([hidden])');shot(X,'closed');print('closed door, form hidden:',not X.is_visible('#af'));X.click('[data-auth=login]');print('login form back:',X.is_visible('#a-go'))
     M=phone('maya');signup(M,'Maya Torres','maya',code=code);M.wait_for_timeout(200);print('lead:',M.inner_text('#a-lead'));M.click('#a-go');M.wait_for_selector('.first');shot(M,'welcome');M.click('#welcome [data-go=feed]');M.wait_for_selector('.post');M.click('[data-act=join]');M.click('[data-act=like]');M.click('.say');M.fill('.cm input','I want a donut <b>');M.click('.cm .btn');M.wait_for_selector('.cm .c');shot(M,'feed');print('maya photo loaded:',M.evaluate("document.querySelector('.pic img').naturalWidth>0"))
     print('row overlap px:',M.evaluate("(()=>{const b=[...document.querySelectorAll('.post .acts button')];let m=0;for(let i=1;i<b.length;i++){const p=b[i-1],r=document.createRange();r.selectNodeContents(p);m=Math.max(m,r.getBoundingClientRect().right-b[i].getBoundingClientRect().left)}return m})()"))
