@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="apple-mobile-web-app-title" content="Rewind"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="app.css">
 </head><body>
 <div id="app">
@@ -40,11 +40,11 @@
 <p class="hint" id="a-foot">James made Rewind, so he starts out on your friends list and can see your posts. You can take him off any time. <a href="privacy.html">Privacy</a></p>
 </form></section>
 
-<section id="v-welcome" class="view" hidden><header class="top solo"><h1>rewind</h1></header><div class="stack" id="welcome"></div></section>
+<section id="v-welcome" class="view" hidden><header class="top solo"><h1>rewind</h1></header><div class="stack" id="b-welcome"></div></section>
 
 <section id="v-feed" class="view" aria-label="Feed" hidden>
 <header class="top feed"><h1>rewind</h1><button class="ic" data-go="me" aria-label="Your profile"><span class="sq" id="f-me"></span></button></header>
-<div id="alerts"></div><div id="feed"></div></section>
+<div id="alerts"></div><div id="b-feed"></div></section>
 
 <section id="v-person" class="view" aria-label="Profile" hidden>
 <div class="pin"><div id="banner"></div><button id="back" aria-label="Back"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.500"><path d="M13 3l-7 7 7 7"/></svg></button>
@@ -70,13 +70,14 @@
 <div class="soft"><h2>Invite someone</h2><p>Have them point their phone camera at this. When they join, you're friends right away.</p><div class="qr" id="qr"></div><div class="row"><button class="btn on" id="share">Send QR code</button><button class="btn" id="copy">Copy link</button></div><input type="text" id="link" readonly aria-label="Your invite link" hidden></div>
 <div id="waiting"></div></div></section>
 
-<section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="account"></div></section>
-<section id="v-reports" class="view" aria-label="Reports" hidden><header class="top"><button class="plain" data-go="feed">Back</button><h1>Reports</h1></header><div id="reports"></div></section>
+<section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="b-account"></div></section>
+<section id="v-reports" class="view" aria-label="Reports" hidden><header class="top"><button class="plain" data-go="feed">Back</button><h1>Reports</h1></header><div id="b-reports"></div></section>
 
 <nav aria-label="Main" id="nav" hidden><button data-go="feed" aria-label="Home"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><button data-go="new" class="add" aria-label="New post"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-go="me" aria-label="Me"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg><span id="dot" hidden></span></button></nav>
 <div id="toast" role="status" hidden></div>
 </div>
 
+<dialog id="d-app" aria-labelledby="i-h"><h2 id="i-h">Get the Rewind app</h2><ol id="i-how"></ol><div class="end"><button class="btn on" id="i-ok">Got it</button></div></dialog>
 <dialog id="d-post" aria-labelledby="x-h"><h2 id="x-h">Edit post</h2><label class="vh" for="x-text">Post text</label><textarea id="x-text" maxlength="140"></textarea><div class="sw" style="margin-top:10px"><div><b>Ask who's joining</b><p id="xj-note"></p></div><button type="button" role="switch" id="xj" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div><div class="end"><button class="btn" id="x-del" style="margin-right:auto">Delete post</button><button class="btn" data-close>Cancel</button><button class="btn on" id="x-save">Save</button></div></dialog>
 <dialog id="d-ask" aria-labelledby="a-h"><h2 id="a-h"></h2><p id="a-p"></p><div class="end"><button class="btn" data-close>Cancel</button><button class="btn bad" id="a-yes">Delete</button></div></dialog>
 <dialog id="d-menu" aria-labelledby="m-h"><h2 id="m-h"></h2><div id="m-list" class="menu"></div><div class="end"><button class="btn" data-close>Close</button></div></dialog>
