@@ -3,7 +3,7 @@
 <title>Rewind</title>
 <meta name="description" content="Your friends' posts, newest first. No ads, no ranking.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffffff"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff"><script src="day.js"></script><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-apple.png"><meta name="apple-mobile-web-app-title" content="Rewind"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="app.css">
@@ -79,6 +79,7 @@
 <div id="toast" role="status" hidden></div>
 </div>
 
+<dialog id="d-crop" aria-labelledby="k-h"><h2 id="k-h"></h2><p class="hint" id="k-p">Drag to move it. Pinch or use the slider to zoom.</p><div id="k-f" tabindex="0" role="application" aria-label="Picture position. Use the arrow keys to move it."><img id="k-i" alt=""><span id="k-me"></span></div><div class="zoom"><label for="k-z">Zoom</label><input type="range" id="k-z" min="1" max="4" step="0.01"></div><div class="end"><button type="button" class="btn" id="k-no">Cancel</button><button type="button" class="btn on" id="k-ok">Done</button></div></dialog>
 <dialog id="d-app" aria-labelledby="i-h"><h2 id="i-h">Get the Rewind app</h2><ol id="i-how"></ol><div class="end"><button class="btn on" id="i-ok">Got it</button></div></dialog>
 <dialog id="d-post" aria-labelledby="x-h"><h2 id="x-h">Edit post</h2><label class="vh" for="x-text">Post text</label><textarea id="x-text" maxlength="140"></textarea><div class="sw" style="margin-top:10px"><div><b>Ask who's joining</b><p id="xj-note"></p></div><button type="button" role="switch" id="xj" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div><div class="end"><button class="btn" id="x-del" style="margin-right:auto">Delete post</button><button class="btn" data-close>Cancel</button><button class="btn on" id="x-save">Save</button></div></dialog>
 <dialog id="d-ask" aria-labelledby="a-h"><h2 id="a-h"></h2><p id="a-p"></p><div class="end"><button class="btn" data-close>Cancel</button><button class="btn bad" id="a-yes">Delete</button></div></dialog>
@@ -87,8 +88,11 @@
 <dialog id="d-top" aria-labelledby="t-h"><h2 id="t-h">Your Top 8</h2><div id="t-list"></div><div class="end"><button class="btn" data-close>Cancel</button><button class="btn on" id="t-save">Save</button></div></dialog>
 <dialog id="d-view" aria-label="Photo"><img id="w-img" alt=""><p id="w-text"></p><div class="end"><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="d-edit" aria-labelledby="e-h"><form id="ef"><h2 id="e-h">Edit profile</h2>
-<div class="row"><div><input class="vh" type="file" id="e-photo" accept="image/*"><label class="btn" for="e-photo">Change photo</label></div><div><input class="vh" type="file" id="e-banner" accept="image/*"><label class="btn" for="e-banner">Change banner</label></div></div><p class="hint" id="e-files" style="padding:4px 0 0"></p>
-<div class="row" role="group" aria-label="Page theme" id="themes"><button type="button" class="btn" data-theme-pick="classic">Classic</button><button type="button" class="btn midnight" data-theme-pick="midnight">Midnight</button><button type="button" class="btn pink" data-theme-pick="pink">Hot pink</button></div>
+<div class="pics"><span class="pv" id="pv-photo"></span><b>Photo</b><button type="button" class="btn" data-adjust="photo">Adjust</button><input class="vh" type="file" id="e-photo" accept="image/*"><label class="btn" for="e-photo">Change</label></div>
+<div class="pics"><span class="pv wide" id="pv-banner"></span><b>Banner</b><button type="button" class="btn" data-adjust="banner">Adjust</button><input class="vh" type="file" id="e-banner" accept="image/*"><label class="btn" for="e-banner">Change</label></div>
+<div class="row colors" role="group" aria-label="Profile colors"><button type="button" class="btn" data-paint="">Classic</button><button type="button" class="btn" data-paint="bg" aria-expanded="false"><i id="c-bg"></i>Background</button><button type="button" class="btn" data-paint="ink" aria-expanded="false"><i id="c-ink"></i>Font</button></div>
+<div id="paints" hidden><div class="sws" id="sws"></div><label class="btn any" for="c-any">Any color<input type="color" id="c-any"></label></div>
+<div id="sample" aria-hidden="true"></div><p class="hint" id="c-note" role="status"></p>
 <label for="e-name">Name</label><input type="text" id="e-name" maxlength="40" required><label for="e-handle">Handle</label><input type="text" id="e-handle" maxlength="21" autocapitalize="none"><label for="e-city">City</label><input type="text" id="e-city" maxlength="60"><label for="e-tagline">Tagline</label><input type="text" id="e-tagline" maxlength="100"><label for="e-interests">Interests</label><input type="text" id="e-interests" maxlength="160"><label for="e-music">Music</label><input type="text" id="e-music" maxlength="160"><label for="e-mood">Mood</label><input type="text" id="e-mood" maxlength="60">
 <p id="e-err" class="err" role="alert" hidden></p><div class="end"><button type="button" class="btn" id="e-acct" style="margin-right:auto">Account</button><button type="button" class="btn" data-close>Cancel</button><button class="btn on" id="e-save">Save</button></div></form></dialog>
 <template id="coast"><svg role="img" aria-label="Banner photo: coast road at dusk" viewBox="0 0 368 270" preserveAspectRatio="xMidYMid slice">

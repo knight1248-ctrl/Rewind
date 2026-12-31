@@ -23,14 +23,21 @@ errs=[]
 with sync_playwright() as pw:
     b=pw.chromium.launch()
     def phone(n):
-        c=b.new_context(viewport={'width':390,'height':780},has_touch=True);p=c.new_page();p.set_default_timeout(6000);p.route('**/*',handle)
+        c=b.new_context(viewport={'width':390,'height':780},has_touch=True);c.add_init_script("try{localStorage.getItem('rw-look')||localStorage.setItem('rw-look','day')}catch{}");p=c.new_page();p.set_default_timeout(6000);p.route('**/*',handle)
         p.on('pageerror',lambda e:errs.append(n+': '+str(e)));p.on('console',lambda m:errs.append(n+': '+m.text) if m.type=='error' and 'ERR_FAILED' not in m.text else None);return p
     def signup(p,name,h,url='https://rewind.test/',code=''):
         p.goto(url+code);p.wait_for_selector('#v-auth:not([hidden])');p.click('[data-auth=signup]');p.fill('#a-name',name);p.fill('#a-handle','@'+h);p.fill('#a-email',h+'@example.com');p.fill('#a-pass','longpassword');p.check('#a-age')
     shot=lambda p,n:(p.wait_for_timeout(250),p.screenshot(path=f'/tmp/u_{n}.png'))
     J=phone('james');signup(J,'James','james');shot(J,'signup');J.click('#a-go');J.wait_for_selector('#v-feed:not([hidden])')
-    J.click('nav [data-go=me]');J.click('#edit');J.fill('#e-tagline','Windows down, music up.');J.set_input_files('#e-photo','/tmp/t.jpg');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(300);shot(J,'me');J.click('.gear');J.wait_for_selector('#logout');print('gear opens Account: True');J.click('#v-account [data-go=me]');J.wait_for_selector('.gear')
+    J.click('nav [data-go=me]');J.click('#edit');J.fill('#e-tagline','Windows down, music up.');J.set_input_files('#e-photo','/tmp/t.jpg');J.wait_for_selector('#d-crop[open]');J.wait_for_timeout(200);J.click('#k-ok');J.wait_for_selector('#d-crop',state='hidden');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(300);shot(J,'me');J.click('.gear');J.wait_for_selector('#logout');print('gear opens Account: True');J.click('#v-account [data-go=me]');J.wait_for_selector('.gear')
     J.click('nav [data-go=new]');J.fill('#t',"Cars and coffee Sunday. Who's in?");J.click('#j');J.click('[data-kind=photo]');J.set_input_files('#file','/tmp/t.jpg');J.wait_for_selector('#prev:not([hidden])');J.click('#send');J.wait_for_selector('.post')
+    J.click('nav [data-go=me]');J.click('#edit');J.wait_for_timeout(300);J.set_input_files('#e-banner','/tmp/t.jpg');J.wait_for_selector('#d-crop[open]');J.wait_for_timeout(300);J.fill('#k-z','2');J.evaluate("document.getElementById('k-z').dispatchEvent(new Event('input'))")
+    bx=J.locator('#k-f').bounding_box();before=J.evaluate("document.getElementById('k-i').style.transform");J.mouse.move(bx['x']+150,bx['y']+50);J.mouse.down();J.mouse.move(bx['x']+60,bx['y']+30,steps=4);J.mouse.up();after=J.evaluate("document.getElementById('k-i').style.transform");print('drag moves banner:',before!=after);shot(J,'crop');J.click('#k-ok');J.wait_for_selector('#d-crop',state='hidden')
+    J.click('[data-paint=bg]');J.click('[data-swatch="#0b1f4d"]');J.click('[data-paint=ink]');J.click('[data-swatch="#000000"]');shot(J,'colors');print('note:',J.inner_text('#c-note'));J.click('[data-swatch="#ffb454"]');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(500);shot(J,'mine')
+    J.click('#edit');J.click('[data-adjust=banner]');J.wait_for_selector('#d-crop[open]');J.wait_for_timeout(400);print('adjust remembers zoom:',J.input_value('#k-z'));J.click('#k-no');J.wait_for_selector('#d-crop',state='hidden');J.click('#d-edit [data-paint=""]');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden')
+    J.click('.gear');J.wait_for_selector('[data-look=night]');J.click('[data-look=night]');J.wait_for_timeout(300);print('night on:',J.evaluate("document.documentElement.className"));shot(J,'n_account')
+    for h in('feed','me','friends','new','add'): J.click('nav [data-go=feed]') if h=='feed' else J.goto('https://rewind.test/#'+h);J.wait_for_timeout(500);shot(J,'n_'+h)
+    J.goto('https://rewind.test/#me');J.click('#edit');J.wait_for_timeout(300);shot(J,'n_edit');J.click('#d-edit [data-close]');J.evaluate("DAY.pick('day')")
     J.goto('https://rewind.test/#add');J.click('#copy');J.wait_for_timeout(200);code='?i='+J.evaluate("document.getElementById('link').value").split('?i=')[1]
     import cv2;scan=lambda f:cv2.QRCodeDetector().detectAndDecode(cv2.imread(f))[0]
     want=J.evaluate("document.getElementById('link').value");J.locator('#qr').screenshot(path='/tmp/u_qr.png');print('QR on page scans:',scan('/tmp/u_qr.png')==want)

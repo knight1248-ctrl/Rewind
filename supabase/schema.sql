@@ -24,6 +24,8 @@ create table app.profiles (
   mood text not null default '' check (length(mood) <= 60),
   theme text not null default 'classic' check (theme in ('classic', 'midnight', 'pink')),
   photo text, banner text,
+  bg text check (bg ~ '^#[0-9a-f]{6}$'), ink text check (ink ~ '^#[0-9a-f]{6}$'),   -- page colors the person picked
+  crop jsonb not null default '{}',   -- where the full pictures are and how they were positioned
   invite text not null unique default replace(gen_random_uuid()::text, '-', ''),
   is_owner boolean not null default false,
   banned boolean not null default false,
@@ -175,7 +177,7 @@ $$ select coalesce(jsonb_agg(app.mini(friend_id) || jsonb_build_object('online',
    from app.top8 where user_id = x and not app.hidden(viewer, friend_id) $$;
 
 create function app.profile_json(x uuid, viewer uuid) returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('handle', p.handle, 'name', p.name, 'photo', p.photo, 'banner', p.banner, 'theme', p.theme, 'since', p.created_at, 'owner', p.is_owner, 'me', p.id = viewer)
+  select jsonb_build_object('handle', p.handle, 'name', p.name, 'photo', p.photo, 'banner', p.banner, 'theme', p.theme, 'bg', p.bg, 'ink', p.ink, 'since', p.created_at, 'owner', p.is_owner, 'me', p.id = viewer)
     || case when p.id = viewer or app.friends(p.id, viewer) then jsonb_build_object(
       'city', p.city, 'tagline', p.tagline, 'interests', p.interests, 'music', p.music, 'mood', p.mood,
       'online', p.id = viewer or p.seen_at > now() - interval '3 minutes',
@@ -234,23 +236,29 @@ declare u uuid := app.uid();
 begin
   update app.profiles set seen_at = now() where id = u and seen_at < now() - interval '45 seconds';
   return app.profile_json(u, u) || jsonb_build_object(
-    'invite', (select invite from app.profiles where id = u),
+    'invite', (select invite from app.profiles where id = u), 'crop', (select crop from app.profiles where id = u),
     'requests', (select count(*) from app.friendships where status = 'pending' and u in (a, b) and asked_by <> u),
     'invite_only', (select invite_only from app.settings),
     'reports', case when (select is_owner from app.profiles where id = u) then (select count(*) from app.reports where not done) else 0 end);
 end $$;
 
 create function public.save_profile(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
-declare u uuid := app.uid(); k text; h text := lower(ltrim(trim(p ->> 'handle'), '@'));
+declare u uuid := app.uid(); k text; c jsonb; cs jsonb := '{}'; h text := lower(ltrim(trim(p ->> 'handle'), '@'));
 begin
   foreach k in array array['photo', 'banner'] loop
     if p ->> k is not null and p ->> k not like 'a/' || u || '/%' then raise exception 'BAD_PHOTO'; end if;
+    c := p -> 'crop' -> k;
+    if p ->> k is not null and c ->> 'src' is not null then
+      if c ->> 'src' !~ ('^[ao]/' || u || '/[a-z0-9-]{10,60}\.jpg$') then raise exception 'BAD_PHOTO'; end if;
+      cs := cs || jsonb_build_object(k, jsonb_build_object('src', c ->> 'src', 'x', (c ->> 'x')::real, 'y', (c ->> 'y')::real, 'z', (c ->> 'z')::real));
+    end if;
   end loop;
   if h !~ '^[a-z0-9_]{2,20}$' then raise exception 'BAD_HANDLE'; end if;
   if exists (select 1 from app.profiles where handle = h and id <> u) then raise exception 'TAKEN'; end if;
   update app.profiles set handle = h, name = trim(p ->> 'name'), city = trim(coalesce(p ->> 'city', '')), tagline = trim(coalesce(p ->> 'tagline', '')),
     interests = trim(coalesce(p ->> 'interests', '')), music = trim(coalesce(p ->> 'music', '')), mood = trim(coalesce(p ->> 'mood', '')),
-    theme = coalesce(p ->> 'theme', 'classic'), photo = p ->> 'photo', banner = p ->> 'banner' where id = u;
+    theme = coalesce(p ->> 'theme', 'classic'), photo = p ->> 'photo', banner = p ->> 'banner',
+    bg = case when p ? 'bg' then p ->> 'bg' else bg end, ink = case when p ? 'ink' then p ->> 'ink' else ink end, crop = case when p ? 'crop' then cs else crop end where id = u;
   return public.me();
 end $$;
 
@@ -510,11 +518,13 @@ create function public.set_invite_only(p_on boolean) returns void language plpgs
 $$ begin perform app.need_owner(); update app.settings set invite_only = p_on where id; end $$;
 
 -- ---------------------------------------------------------------- photos
--- Paths: a/<user id>/… profile photos and banners, p/<user id>/… post photos.
+-- Paths: a/<user id>/… profile photos and banners, p/<user id>/… post photos,
+-- o/<user id>/… the full pictures behind cropped ones, which only their owner can open.
 create function public.can_see_photo(p_name text) returns boolean language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := app.uid(); own text := split_part(p_name, '/', 2);
 begin
   if own = u::text then return true; end if;
+  if p_name like 'o/%' then return false; end if;
   if p_name like 'a/%' then return not app.hidden(u, own::uuid); end if;
   return exists (select 1 from app.posts where photo = p_name and (app.can_see(id, u)
     or (exists (select 1 from app.reports r where r.post = posts.id and not r.done) and (select is_owner from app.profiles where id = u))));
@@ -523,7 +533,7 @@ end $$;
 create function public.can_add_photo(p_name text) returns boolean language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := app.uid();
 begin
-  return p_name ~ ('^[ap]/' || u || '/[a-z0-9-]{10,60}\.jpg$')
+  return p_name ~ ('^[apo]/' || u || '/[a-z0-9-]{10,60}\.jpg$')
     and (select count(*) from storage.objects where bucket_id = 'photos' and name like '_/' || u || '/%') < 500;
 end $$;
 

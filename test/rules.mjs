@@ -43,6 +43,13 @@ await call(M,'report',{p_reason:'spam',p_post:pD.id});let r=await call(J,'report
 // raw access
 for(const u of[null,S])for(const t of['profiles','posts','comments','friendships','reports','settings'])await no(`raw ${t}`,as(u,`select * from app.${t}`),'permission denied');
 await no('helper direct',as(S,`select app.post_json('${pM.id}','${M}',null,now())`));for(const g of['me','feed','reports_list'])await no('anon '+g,call(null,g),'permission denied');await no('trigger helper',as(S,`select app.befriend('${S}','${M}',true,true)`));
+// page colors and picture positions
+const okj='aaaaaaaa-bbbb-cccc.jpg'.replace('.jpg','-dddd.jpg'),jp={name:'James',handle:'james',photo:`a/${J}/${okj}`,bg:'#0b1f4d',ink:'#ffffff',crop:{photo:{src:`o/${J}/${okj}`,x:.4,y:.6,z:1.5}}};
+let jm=await call(J,'save_profile',{p:jp});ok('colors saved',jm.bg==='#0b1f4d'&&jm.ink==='#ffffff');ok('position saved',jm.crop.photo.src===`o/${J}/${okj}`&&jm.crop.photo.z===1.5);
+await no('bad color',call(J,'save_profile',{p:{...jp,bg:'red;x'}}),'check');await no('someone else\'s full picture',call(J,'save_profile',{p:{...jp,crop:{photo:{src:`o/${M}/${okj}`,x:.5,y:.5,z:1}}}}),'BAD_PHOTO');
+const jv=await call(M,'person',{p_handle:'james'});ok('friends see colors',jv.bg==='#0b1f4d');ok('friends never see where the full picture is',!('crop' in jv));
+await as(J,`insert into storage.objects(bucket_id,name) values('photos',$1)`,[`o/${J}/${okj}`]);ok('owner opens full picture',(await as(J,'select name from storage.objects where name=$1',[`o/${J}/${okj}`])).length===1);ok('friend cannot open full picture',(await as(M,'select name from storage.objects where name=$1',[`o/${J}/${okj}`])).length===0);
+jm=await call(J,'save_profile',{p:{name:'James',handle:'james',photo:jp.photo}});ok('an older page left open keeps colors',jm.bg==='#0b1f4d'&&jm.crop.photo.z===1.5);jm=await call(J,'save_profile',{p:{...jp,bg:null,ink:null}});ok('back to classic',jm.bg===null&&jm.ink===null);
 // leaving
 await call(S,'unfriend',{p_handle:'james'});ok('can remove James',(await call(S,'friends_list')).friends.length===0);await call(S,'delete_account');await no('gone',call(S,'me'),'NO_PROFILE');ok('data gone',(await db.query('select count(*)::int c from app.posts where author=$1',[S])).rows[0].c===0);await no('owner cannot vanish',call(J,'delete_account'),'OWNER');
 for(let i=0;i<34;i++)await post(M,{text:'n'+i});let a=await call(M,'feed');ok('page size',a.length===30);const b2=await call(M,'feed',{p_before:a[29].sort});ok('next page no overlap',b2.length>0&&!b2.some(q=>a.find(w=>w.id===q.id)));
