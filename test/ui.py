@@ -46,10 +46,10 @@ with sync_playwright() as pw:
     M.click('nav [data-go=new]');M.click('[data-kind=poll]');M.fill('#t','Coast or canyon?');M.fill('#ch0','Coast');M.fill('#ch1','Canyon');M.click('#send');M.wait_for_timeout(300)
     D=phone('dre');signup(D,'Dre Colby','dre',code=code);D.click('#a-go');D.wait_for_selector('.first');D.click('#b-welcome [data-go=add]');D.fill('#q','maya');D.wait_for_selector('[data-ask]');shot(D,'add');D.click('[data-ask=maya]');D.wait_for_selector('[data-cancel]');D.fill('#q','Cousin Rico');D.wait_for_selector('#add-name');D.wait_for_timeout(500);D.click('#add-name');D.wait_for_timeout(200)
     D.click('nav [data-go=feed]');D.wait_for_selector('.post');print('dre before accept sees',D.locator('.post').count(),'post')
-    M.goto('https://rewind.test/#me-friends');M.reload();M.wait_for_selector('[data-yes]');shot(M,'friends');M.click('[data-yes]');M.wait_for_timeout(400)
+    M.goto('https://rewind.test/#friends');M.reload();M.wait_for_selector('[data-yes]');shot(M,'friends');M.click('[data-yes]');M.wait_for_timeout(400)
     D.reload();D.wait_for_selector('.post');D.wait_for_timeout(300);print('dre after accept sees',D.locator('.post').count());D.click('.opt >> nth=0');D.wait_for_timeout(200);print(D.inner_text('.poll').replace('\n',' '))
     D.click('.post >> nth=0 >> .name');D.wait_for_selector('#p-top8');D.click('#p-top8');D.wait_for_timeout(400);shot(D,'mayapage');print(D.inner_text('#p-top8'))
-    D.click('nav [data-go=me]');D.click('[data-tab=friends]');D.wait_for_selector('.top8');shot(D,'drefriends');D.click('#top-edit');D.click('[data-up="1"]');shot(D,'top');D.click('#t-save');D.wait_for_timeout(300);print('top8:',D.inner_text('.top8').replace('\n',' '))
+    D.click('nav [data-go=friends]');D.wait_for_selector('.top8');shot(D,'drefriends');D.click('#top-edit');D.click('[data-up="1"]');shot(D,'top');D.click('#t-save');D.wait_for_timeout(300);print('top8:',D.inner_text('.top8').replace('\n',' '))
     D.goto('https://rewind.test/#u-maya');D.click('[data-more]');D.click('#m-list >> text=Report');D.fill('#r-why','Test report');D.click('#rf .on');D.wait_for_timeout(300)
     J.goto('https://rewind.test/#feed');J.reload();J.wait_for_selector('.alert');J.click('.alert');J.wait_for_selector('.rep');shot(J,'reports');J.click('[data-settle=none]');J.wait_for_timeout(200)
     D.goto('https://rewind.test/#u-maya');D.click('[data-more]');D.click('#m-list >> text=Block');D.click('#a-yes');D.wait_for_timeout(400);print('dre after block',D.locator('#b-feed .post').count())
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
     D.goto('https://rewind.test/#account');D.click('#logout');D.wait_for_selector('#v-auth:not([hidden])');D.fill('#a-email','dre@example.com');D.fill('#a-pass','longpassword');D.click('#a-go');D.wait_for_selector('#v-feed:not([hidden])')
     for w in(320,360,1000):
         J.set_viewport_size({'width':w,'height':780})
-        for h in('feed','me','me-friends','new','add','account'):
+        for h in('feed','me','friends','new','add','account'):
             J.goto('https://rewind.test/#'+h);J.wait_for_timeout(200);o=J.evaluate('document.documentElement.scrollWidth-innerWidth')
             if o>0: print('OVERFLOW',w,h,o)
     b.close()

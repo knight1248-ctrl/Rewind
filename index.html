@@ -65,7 +65,9 @@
 <div class="card sw"><div><b>Ask who's joining</b><p id="j-note"></p></div><button type="button" role="switch" id="j" aria-checked="false" aria-label="Ask who's joining"><i></i></button></div>
 <p class="hint">Your friends see this at the top of their feeds, newest first. They can repost it to their friends.</p></form></section>
 
-<section id="v-add" class="view" aria-label="Add a friend" hidden><header class="top"><button class="plain" data-go="me-friends">Back</button><h1>Add a friend</h1></header><div class="stack">
+<section id="v-friends" class="view" aria-label="Friends" hidden><header class="top feed"><h1>Friends</h1><button class="btn on" data-go="add">Add a friend</button></header><div id="b-friends"></div></section>
+
+<section id="v-add" class="view" aria-label="Add a friend" hidden><header class="top"><button class="plain" data-go="friends">Back</button><h1>Add a friend</h1></header><div class="stack">
 <div><label for="q">Type a name or @handle</label><input type="text" id="q" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false"></div><div id="found"></div>
 <div class="soft"><h2>Invite someone</h2><p>Have them point their phone camera at this. When they join, you're friends right away.</p><div class="qr" id="qr"></div><div class="row"><button class="btn on" id="share">Send QR code</button><button class="btn" id="copy">Copy link</button></div><input type="text" id="link" readonly aria-label="Your invite link" hidden></div>
 <div id="waiting"></div></div></section>
@@ -73,7 +75,7 @@
 <section id="v-account" class="view" aria-label="Account" hidden><header class="top"><button class="plain" data-go="me">Back</button><h1>Account</h1></header><div class="stack" id="b-account"></div></section>
 <section id="v-reports" class="view" aria-label="Reports" hidden><header class="top"><button class="plain" data-go="feed">Back</button><h1>Reports</h1></header><div id="b-reports"></div></section>
 
-<nav aria-label="Main" id="nav" hidden><button data-go="feed" aria-label="Home"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></button><button data-go="new" class="add" aria-label="New post"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button data-go="me" aria-label="Me"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.500 20c.8-4 3.700-6 7.500-6s6.700 2 7.500 6"/></svg><span id="dot" hidden></span></button></nav>
+<nav aria-label="Main" id="nav" hidden><span id="blob" aria-hidden="true"></span><button data-go="feed" aria-label="Home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11.500L12 5l8 6.500M6.500 10v9h11v-9"/></svg></button><button data-go="friends" aria-label="Friends"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="9" cy="8.500" r="3.300"/><path d="M3 19c.5-3.300 2.800-5 6-5s5.500 1.700 6 5M15.500 5.400a3.300 3.300 0 0 1 0 6.200M17.500 14.300c2 .6 3.200 2.200 3.500 4.700"/></svg><span id="dot" hidden></span></button><button data-go="new" aria-label="New post"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4.500" y="4.500" width="15" height="15" rx="4.500"/><path d="M12 8.500v7M8.500 12h7"/></svg></button><button data-go="me" aria-label="Me"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8.300" r="3.700"/><path d="M5 19.500c.7-3.600 3.300-5.500 7-5.500s6.300 1.900 7 5.500"/></svg></button></nav>
 <div id="toast" role="status" hidden></div>
 </div>
 
