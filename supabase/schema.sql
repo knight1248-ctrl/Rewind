@@ -82,7 +82,7 @@ create table app.posts (
 create index on app.posts (author, created_at desc);
 create index on app.posts (photo) where photo is not null;
 
-create table app.likes (post uuid references app.posts (id) on delete cascade, user_id uuid references app.profiles (id) on delete cascade, primary key (post, user_id));
+create table app.likes (post uuid references app.posts (id) on delete cascade, user_id uuid references app.profiles (id) on delete cascade, told boolean not null default false, primary key (post, user_id));   -- told: the person who posted has seen this like
 create table app.joins (post uuid references app.posts (id) on delete cascade, user_id uuid references app.profiles (id) on delete cascade, created_at timestamptz not null default now(), primary key (post, user_id));
 create table app.votes (post uuid references app.posts (id) on delete cascade, user_id uuid references app.profiles (id) on delete cascade, choice int not null, primary key (post, user_id));
 create table app.reposts (post uuid references app.posts (id) on delete cascade, user_id uuid references app.profiles (id) on delete cascade, created_at timestamptz not null default now(), primary key (post, user_id));
@@ -166,6 +166,7 @@ create function app.post_json(p uuid, viewer uuid, via uuid, at timestamptz) ret
     'vote', (select choice from app.votes where post = x.id and user_id = viewer),
     'votes', case when x.kind = 'poll' then (select jsonb_agg((select count(*) from app.votes v where v.post = x.id and v.choice = i) order by i) from generate_series(0, cardinality(x.options) - 1) i) end,
     'likes', (select count(*) from app.likes where post = x.id), 'liked', exists (select 1 from app.likes where post = x.id and user_id = viewer),
+    'hearts', case when x.author = viewer and x.photo is not null then (select coalesce(jsonb_agg(app.mini(l.user_id) ->> 'name'), '[]') from app.likes l where l.post = x.id and not l.told and l.user_id <> viewer and not app.hidden(viewer, l.user_id)) end,   -- new likes, for the poster only
     'reposts', (select count(*) from app.reposts where post = x.id), 'reposted', exists (select 1 from app.reposts where post = x.id and user_id = viewer),
     'comments', (select count(*) from app.comments c where c.post = x.id and not app.hidden(viewer, c.user_id)),
     'joined', exists (select 1 from app.joins where post = x.id and user_id = viewer),
@@ -349,6 +350,10 @@ end $$;
 create function public.delete_post(p_post uuid) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := app.uid();
 begin delete from app.posts where id = p_post and author = u; end $$;
+
+create function public.saw_hearts(p_post uuid) returns void language plpgsql security definer set search_path = '' as $$
+declare u uuid := app.uid();
+begin update app.likes set told = true where post = p_post and not told and exists (select 1 from app.posts where id = p_post and author = u); end $$;
 
 create function public.tap(p_what text, p_post uuid, p_on boolean) returns void language plpgsql security definer set search_path = '' as $$
 declare u uuid := app.uid();
@@ -548,7 +553,7 @@ create policy "rewind remove photos" on storage.objects for delete to authentica
 do $$ declare f record; begin
   for f in select p.oid::regprocedure as sig, n.nspname, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'app' or (n.nspname = 'public' and p.proname in ('check_signup', 'who_invited', 'me', 'save_profile', 'new_invite', 'delete_account', 'feed', 'user_posts',
-      'gallery', 'get_comments', 'new_post', 'edit_post', 'delete_post', 'tap', 'vote', 'add_comment', 'delete_comment', 'person', 'friends_list', 'find_people', 'ask_friend',
+      'gallery', 'get_comments', 'new_post', 'edit_post', 'delete_post', 'tap', 'saw_hearts', 'vote', 'add_comment', 'delete_comment', 'person', 'friends_list', 'find_people', 'ask_friend',
       'answer_friend', 'unfriend', 'set_follow', 'set_top8', 'add_name', 'remove_name', 'block', 'unblock', 'report', 'reports_list', 'settle_report', 'set_invite_only', 'can_see_photo', 'can_add_photo'))
   loop
     execute format('revoke all on function %s from public, anon, authenticated', f.sig);
