@@ -3,7 +3,7 @@
 const $ = (i) => document.getElementById(i), all = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 const FILTERS = { Normal: 'none', Faded: 'contrast(.8) brightness(1.1) saturate(.7) sepia(.2)', Warm: 'sepia(.45) saturate(1.5)', 'B&W': 'grayscale(1) contrast(1.15)' };
-const ONE_DAY = 864e5, VIEWS = ['auth', 'welcome', 'feed', 'person', 'new', 'add', 'account', 'reports', 'friends'];
+const ONE_DAY = 864e5, VIEWS = ['auth', 'welcome', 'feed', 'person', 'new', 'add', 'account', 'reports', 'friends', 'code'];
 const COLORS = ['#b8325a', '#1f7a5c', '#5b4bab', '#a34a16', '#1b6d94', '#6a5a1c', '#8a3a8c', '#4a5a6a'];
 const filt = (f) => FILTERS[f] || 'none';
 const cfg = window.REWIND || {}, home = location.origin + location.pathname;
@@ -130,13 +130,14 @@ const refresh = async () => { await loadMe(); if (view === 'feed') await loadFee
 const loadComments = async (id) => { const c = await rpc('get_comments', { p_post: id }); comments[id] = c; const p = posts.get(id); if (p) p.comments = c.length; };
 
 /* ---- moving around ---- */
-const show = (v) => { view = v; $('boot').hidden = true; for (const n of VIEWS) $('v-' + n).hidden = n !== v; $('nav').hidden = v === 'auth' || v === 'welcome'; const cur = v === 'feed' || v === 'new' ? 'feed' : v === 'friends' || v === 'add' ? 'friends' : v === 'person' && person?.h === me?.handle || v === 'account' ? 'me' : ''; all('nav button').forEach((b) => b.dataset.go === cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); slide(); };
+const show = (v) => { view = v; $('boot').hidden = true; for (const n of VIEWS) $('v-' + n).hidden = n !== v; $('nav').hidden = v === 'auth' || v === 'welcome'; const cur = v === 'feed' || v === 'new' ? 'feed' : v === 'code' ? 'code' : v === 'friends' || v === 'add' ? 'friends' : v === 'person' && person?.h === me?.handle || v === 'account' ? 'me' : ''; all('nav button').forEach((b) => b.dataset.go === cur ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); slide(); };
 // The soft highlight behind the tab you're on slides over, like in Boardsy.
 const slide = () => { const on = document.querySelector('nav [aria-current]'), b = $('blob'); b.style.opacity = on ? 1 : 0; if (on && on.offsetWidth) { b.style.width = on.offsetWidth + 'px'; b.style.transform = `translateX(${on.offsetLeft}px)`; } }; addEventListener('resize', slide);
 const route = async () => { if (!me) return; const h = location.hash.slice(1) || 'feed'; scrollTo(0, 0); note();
   if (h === 'new') { show('new'); return drawNew(); }
   if (h === 'welcome') { show('welcome'); return drawWelcome(); }
-  if (h === 'add') { show('add'); $('q').value = ''; $('found').innerHTML = ''; $('link').hidden = true; $('copy').textContent = 'Copy link'; $('qr').innerHTML = qrHTML(); return run(drawWaiting); }
+  if (h === 'add') { show('add'); $('q').value = ''; $('found').innerHTML = ''; return run(drawWaiting); }
+  if (h === 'code') { show('code'); $('link').hidden = true; $('copy').textContent = 'Copy link'; $('qr').innerHTML = qrHTML(); return; }
   if (h === 'account') { show('account'); return run(async () => { if (me.owner) await loadMe(); await drawAccount(); }); }
   if (h === 'reports' && me.owner) { show('reports'); return run(drawReports); }
   if (h === 'friends' || h === 'me-friends') { if (person?.h !== me.handle) person = { h: me.handle }; tab = 'friends'; show('friends'); draw(true); return run(() => loadPerson(me.handle)); }

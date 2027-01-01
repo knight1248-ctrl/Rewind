@@ -99,3 +99,4 @@ dialog{width:min(480px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:
 
 /* the logo: height follows the heading's text size */
 .wm,.hero .wm{display:block;height:.818em;width:3.012em;overflow:visible}.hero h1{padding-top:8px}.hero{--wmdot:#2347d9}
+.qr.wide{width:100%;max-width:min(330px,calc(100dvh - 330px));min-width:200px;margin:4px auto 2px}.qr.wide b{font-size:17px}.mid{text-align:center}

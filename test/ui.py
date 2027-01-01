@@ -36,9 +36,9 @@ with sync_playwright() as pw:
     J.click('[data-paint=bg]');J.click('[data-swatch="#0b1f4d"]');J.click('[data-paint=ink]');J.click('[data-swatch="#000000"]');shot(J,'colors');print('note:',J.inner_text('#c-note'));J.click('[data-swatch="#ffb454"]');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden');J.wait_for_timeout(500);shot(J,'mine')
     J.click('#edit');J.click('[data-adjust=banner]');J.wait_for_selector('#d-crop[open]');J.wait_for_timeout(400);print('adjust remembers zoom:',J.input_value('#k-z'));J.click('#k-no');J.wait_for_selector('#d-crop',state='hidden');J.click('#d-edit [data-paint=""]');J.click('#e-save');J.wait_for_selector('#d-edit',state='hidden')
     J.click('.gear');J.wait_for_selector('[data-look=night]');J.click('[data-look=night]');J.wait_for_timeout(300);print('night on:',J.evaluate("document.documentElement.className"));print('member count:',J.inner_text('.tally'));J.evaluate('scrollTo(0,420)');shot(J,'n_account')
-    for h in('feed','me','friends','new','add'): J.click('nav [data-go=feed]') if h=='feed' else J.goto('https://rewind.test/#'+h);J.wait_for_timeout(500);shot(J,'n_'+h)
+    for h in('feed','me','friends','new','code','add'): J.click('nav [data-go=feed]') if h=='feed' else J.goto('https://rewind.test/#'+h);J.wait_for_timeout(500);shot(J,'n_'+h)
     J.goto('https://rewind.test/#me');J.click('#edit');J.wait_for_timeout(300);shot(J,'n_edit');J.click('#d-edit [data-close]');J.evaluate("DAY.pick('day')")
-    J.goto('https://rewind.test/#add');J.click('#copy');J.wait_for_timeout(200);code='?i='+J.evaluate("document.getElementById('link').value").split('?i=')[1]
+    J.goto('https://rewind.test/#feed');J.click('nav [data-go=code]');J.click('#copy');J.wait_for_timeout(200);code='?i='+J.evaluate("document.getElementById('link').value").split('?i=')[1]
     import cv2;scan=lambda f:cv2.QRCodeDetector().detectAndDecode(cv2.imread(f))[0]
     want=J.evaluate("document.getElementById('link').value");J.locator('#qr').screenshot(path='/tmp/u_qr.png');print('QR on page scans:',scan('/tmp/u_qr.png')==want)
     J.evaluate("navigator.canShare=()=>false")
@@ -47,7 +47,7 @@ with sync_playwright() as pw:
     J.goto('https://rewind.test/#feed');J.wait_for_selector('.getapp');J.wait_for_timeout(300);print('home opens at top:',J.evaluate('scrollY')==0);shot(J,'getapp');J.click('.getapp [data-install]');J.wait_for_selector('#d-app[open]');shot(J,'how');J.click('#i-ok')
     J.evaluate("window.__p=0;const e=new Event('beforeinstallprompt');e.prompt=()=>{window.__p=1};e.userChoice=Promise.resolve({outcome:'accepted'});dispatchEvent(e)");J.click('.getapp [data-install]');J.wait_for_timeout(200);print('install prompt opens:',J.evaluate('window.__p')==1,'strip gone:',J.locator('.getapp').count()==0)
     I=b.new_context(viewport={'width':390,'height':780},has_touch=True,is_mobile=True,storage_state=J.context.storage_state(),user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1').new_page();I.route('**/*',handle);I.goto('https://rewind.test/');I.evaluate("localStorage.removeItem('rw-app')");I.reload();I.wait_for_selector('.getapp');I.click('.getapp [data-install]');I.wait_for_selector('#d-app[open]');shot(I,'ios');print('iPhone steps:',I.inner_text('#i-how').replace('\n',' / '));I.context.close()
-    for h in('feed','friends','new','me'):
+    for h in('feed','friends','new','code','me'):
         J.goto('https://rewind.test/#'+h);J.wait_for_timeout(700);g=J.evaluate("(()=>{const n=document.querySelector('nav').getBoundingClientRect(),b=document.querySelector('#blob').getBoundingClientRect(),t=document.querySelector('nav [aria-current]').getBoundingClientRect();return [b.top-n.top,n.bottom-b.bottom,b.left-t.left,t.right-b.right,b.left-n.left,n.right-b.right].map(x=>+x.toFixed(1))})()");print('slider gaps',h,g)
     X=phone('noinvite');X.goto('https://rewind.test/');X.wait_for_selector('#v-auth:not([hidden])');X.click('[data-auth=signup]');X.wait_for_selector('#closed:not([hidden])');shot(X,'closed');print('closed door, form hidden:',not X.is_visible('#af'));X.click('[data-auth=login]');print('login form back:',X.is_visible('#a-go'))
     M=phone('maya');signup(M,'Maya Torres','maya',code=code);M.wait_for_timeout(200);print('lead:',M.inner_text('#a-lead'));M.click('#a-go');M.wait_for_selector('.first');shot(M,'welcome');M.click('#b-welcome [data-go=feed]');M.wait_for_selector('.post');M.click('[data-act=join]');M.click('[data-act=like]');M.click('.say');M.fill('.cm input','I want a donut <b>');M.click('.cm .btn');M.wait_for_selector('.cm .c');shot(M,'feed');print('maya photo loaded:',M.evaluate("document.querySelector('.pic img').naturalWidth>0"))
@@ -69,7 +69,7 @@ with sync_playwright() as pw:
     D.goto('https://rewind.test/#account');D.click('#logout');D.wait_for_selector('#v-auth:not([hidden])');D.fill('#a-email','dre@example.com');D.fill('#a-pass','longpassword');D.click('#a-go');D.wait_for_selector('#v-feed:not([hidden])')
     for w in(320,360,1000):
         J.set_viewport_size({'width':w,'height':780})
-        for h in('feed','me','friends','new','add','account'):
+        for h in('feed','me','friends','new','add','code','account'):
             J.goto('https://rewind.test/#'+h);J.wait_for_timeout(200);o=J.evaluate('document.documentElement.scrollWidth-innerWidth')
             if o>0: print('OVERFLOW',w,h,o)
     b.close()
